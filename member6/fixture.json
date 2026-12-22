@@ -1,0 +1,90 @@
+{
+  "course_id": "DSA",
+  "topics": [
+    {
+      "id": "T01",
+      "label": "Arrays"
+    },
+    {
+      "id": "T02",
+      "label": "Searching"
+    },
+    {
+      "id": "T03",
+      "label": "Sorting"
+    },
+    {
+      "id": "T04",
+      "label": "Trees"
+    }
+  ],
+  "papers": [
+    {
+      "id": "P24",
+      "year": 2024,
+      "status": "published"
+    },
+    {
+      "id": "P25",
+      "year": 2025,
+      "status": "published"
+    },
+    {
+      "id": "D26",
+      "year": 2026,
+      "status": "draft"
+    }
+  ],
+  "questions": [
+    {
+      "paper_id": "P24",
+      "question_id": "Q1",
+      "topic_id": "T01",
+      "page": 1,
+      "review_status": "approved"
+    },
+    {
+      "paper_id": "P24",
+      "question_id": "Q2",
+      "topic_id": "T02",
+      "page": 1,
+      "review_status": "approved"
+    },
+    {
+      "paper_id": "P25",
+      "question_id": "Q1",
+      "topic_id": "T02",
+      "page": 1,
+      "review_status": "approved"
+    },
+    {
+      "paper_id": "P25",
+      "question_id": "Q2",
+      "topic_id": "T02",
+      "page": 2,
+      "review_status": "approved"
+    },
+    {
+      "paper_id": "P25",
+      "question_id": "Q2",
+      "topic_id": "T02",
+      "page": 2,
+      "review_status": "approved"
+    },
+    {
+      "paper_id": "P25",
+      "question_id": "Q3",
+      "topic_id": "T04",
+      "page": 2,
+      "review_status": "pending"
+    },
+    {
+      "paper_id": "D26",
+      "question_id": "Q1",
+      "topic_id": "T03",
+      "page": 1,
+      "review_status": "approved"
+    }
+  ]
+}
+
