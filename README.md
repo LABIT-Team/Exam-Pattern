@@ -1,1 +1,0 @@
-# ExamPattern AI - LABIT Team
