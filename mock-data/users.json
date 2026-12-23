@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "user001",
+    "name": "Student Test",
+    "email": "student@example.com",
+    "role": "Student"
+  },
+  {
+    "id": "user002",
+    "name": "Tutor Test",
+    "email": "tutor@example.com",
+    "role": "Tutor"
+  },
+  {
+    "id": "user003",
+    "name": "Instructor Test",
+    "email": "instructor@example.com",
+    "role": "Instructor"
+  },
+  {
+    "id": "user004",
+    "name": "Admin Test",
+    "email": "admin@example.com",
+    "role": "Admin"
+  }
+]
