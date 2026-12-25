@@ -1,0 +1,106 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: Exam-Pattern authentication and monitoring infrastructure
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+
+  CallbackURL:
+    Type: String
+    Default: https://example.com/callback
+
+  LogoutURL:
+    Type: String
+    Default: https://example.com/logout
+
+Resources:
+
+  ExamPatternUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub exam-pattern-${Environment}-users
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      MfaConfiguration: OPTIONAL
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      Schema:
+        - Name: email
+          Required: true
+          Mutable: true
+
+  ExamPatternClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub exam-pattern-${Environment}-client
+      UserPoolId: !Ref ExamPatternUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+
+  StudentGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Student
+      UserPoolId: !Ref ExamPatternUserPool
+      Description: Student application users
+
+  TutorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Tutor
+      UserPoolId: !Ref ExamPatternUserPool
+      Description: Tutor application users
+
+  InstructorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Instructor
+      UserPoolId: !Ref ExamPatternUserPool
+      Description: Instructor application users
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Admin
+      UserPoolId: !Ref ExamPatternUserPool
+      Description: Authorized administrators
+
+  ApplicationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /exam-pattern/${Environment}/application
+      RetentionInDays: 7
+
+Outputs:
+
+  UserPoolId:
+    Description: Cognito user pool ID
+    Value: !Ref ExamPatternUserPool
+
+  ClientId:
+    Description: Cognito application client ID
+    Value: !Ref ExamPatternClient
+
+  UserPoolArn:
+    Description: Cognito user pool ARN
+    Value: !GetAtt ExamPatternUserPool.Arn
+
+  ApplicationLogGroup:
+    Value: !Ref ApplicationLogGroup
