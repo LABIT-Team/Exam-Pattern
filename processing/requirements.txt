@@ -1,0 +1,4 @@
+pymupdf>=2.3,<3
+pytesseract>=0.3.13,<1
+Pillow>=10,<13
+pytest==8.4.2
