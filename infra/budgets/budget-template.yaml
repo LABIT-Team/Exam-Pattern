@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >-
+  Exam-Pattern monthly AWS cost budget with configurable limit and email alerts
+  at 50% actual, 80% actual, and 100% forecasted monthly spend.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: exam-pattern
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Lowercase project prefix used for budget naming.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment label included in the budget name.
+
+  MonthlyBudget:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: >-
+      Configurable monthly cost threshold in USD. Confirm with the team before
+      deployment; adjust to match AWS Free Plan credits or approved spend.
+
+  AlertEmail:
+    Type: String
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    ConstraintDescription: Must be a valid email address for AWS Budgets alerts.
+    Description: >-
+      Authorized email address to receive budget notifications. Do not commit
+      personal email addresses in parameter files committed to Git.
+
+Resources:
+  ExamPatternBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub '${ProjectName}-${Environment}-monthly-budget'
+        BudgetLimit:
+          Amount: !Ref MonthlyBudget
+          Unit: USD
+        TimeUnit: MONTHLY
+        BudgetType: COST
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+
+Outputs:
+  BudgetName:
+    Description: Name of the configured AWS monthly cost budget.
+    Value: !Sub '${ProjectName}-${Environment}-monthly-budget'
+
+  MonthlyBudgetLimitUsd:
+    Description: Configured monthly budget limit in USD.
+    Value: !Ref MonthlyBudget
