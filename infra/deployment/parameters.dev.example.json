@@ -1,0 +1,15 @@
+{
+  "_comment": "Example non-secret parameters for dev deployment. Replace placeholder values via CLI overrides or a local untracked copy (*.local.json / .env). Never commit real emails, account IDs, or secrets.",
+  "Parameters": {
+    "ProjectName": "exam-pattern",
+    "Environment": "dev",
+    "CallbackURL": "http://localhost:5173/callback",
+    "LogoutURL": "http://localhost:5173/logout",
+    "CreateHostedUiDomain": "false",
+    "HostedUiDomainPrefix": "",
+    "AccessTokenValidityMinutes": "60",
+    "IdTokenValidityMinutes": "60",
+    "RefreshTokenValidityDays": "30",
+    "LogRetentionInDays": "7"
+  }
+}
