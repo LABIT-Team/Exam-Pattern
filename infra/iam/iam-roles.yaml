@@ -1,0 +1,374 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >-
+  Exam-Pattern least-privilege IAM roles and policies separating human developer
+  access from backend, PDF processing, AI classification, and analytics execution
+  roles. Cognito user groups do NOT grant AWS IAM permissions.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: exam-pattern
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Lowercase project prefix used for resource naming and tags.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment (dev, staging, or prod).
+
+  CoursesTableName:
+    Type: String
+    Default: exam-pattern-dev-courses
+    Description: DynamoDB table name for courses and syllabi (Role 2).
+
+  MembershipsTableName:
+    Type: String
+    Default: exam-pattern-dev-memberships
+    Description: DynamoDB table name for course memberships (Role 2).
+
+  PapersTableName:
+    Type: String
+    Default: exam-pattern-dev-papers
+    Description: DynamoDB table name for uploaded exam paper metadata (Role 2/3).
+
+  QuestionsTableName:
+    Type: String
+    Default: exam-pattern-dev-questions
+    Description: DynamoDB table name for extracted and reviewed questions (Role 2/3/4).
+
+  PapersBucketName:
+    Type: String
+    Default: exam-pattern-dev-papers
+    Description: S3 bucket name storing authorized exam paper PDFs (Role 2/3).
+
+  ApplicationLogGroupName:
+    Type: String
+    Default: /exam-pattern/dev/application
+    Description: CloudWatch log group name created by infra/template.yaml.
+
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+    AllowedPattern: '^[a-z]{2}-[a-z-]+-[0-9]+$'
+    Description: Approved AWS region for Bedrock invocation (confirm with team).
+
+  SelectedModelArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:bedrock:[a-z0-9-]*:([0-9]{12})?:(foundation-model|inference-profile)/[a-zA-Z0-9._:-]+$'
+    Description: >-
+      Exact approved Bedrock model ARN. When empty, the AI execution role is
+      created without Bedrock invocation permissions (safe default).
+
+  EnableTextractPermissions:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >-
+      Set to true only after confirming AWS Textract access with Role 3.
+      Note: Textract stateless document APIs do not support resource-level ARNs.
+
+Conditions:
+  HasApprovedBedrockModel: !Not [!Equals [!Ref SelectedModelArn, '']]
+  ShouldEnableTextract: !Equals [!Ref EnableTextractPermissions, 'true']
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # 1. Human Developer Policy (read-only project inspection — attach to a group,
+  #    never assign AdministratorAccess to team developers for daily work)
+  # ---------------------------------------------------------------------------
+  DeveloperReadOnlyPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub '${ProjectName}-${Environment}-developer-readonly'
+      Description: >-
+        Scoped read-only visibility into Exam-Pattern Cognito, CloudWatch Logs,
+        and CloudFormation stacks for individual IAM identities using MFA.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ViewProjectCloudFormationStacks
+            Effect: Allow
+            Action:
+              - cloudformation:DescribeStacks
+              - cloudformation:DescribeStackEvents
+              - cloudformation:ListStackResources
+              - cloudformation:GetTemplateSummary
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${ProjectName}-${Environment}-*/*'
+          - Sid: ViewProjectLogs
+            Effect: Allow
+            Action:
+              - logs:DescribeLogStreams
+              - logs:GetLogEvents
+              - logs:FilterLogEvents
+            Resource:
+              - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}'
+              - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}:*'
+          - Sid: DescribeProjectCognito
+            Effect: Allow
+            Action:
+              - cognito-idp:DescribeUserPool
+              - cognito-idp:DescribeUserPoolClient
+              - cognito-idp:ListGroups
+            Resource: !Sub 'arn:${AWS::Partition}:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/*'
+
+  # ---------------------------------------------------------------------------
+  # 2. Backend API Execution Role (Role 2)
+  # ---------------------------------------------------------------------------
+  BackendExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-backend-role'
+      Description: Least-privilege execution role for Exam-Pattern Backend API Lambda.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: backend-app-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: DynamoDbTableAccess
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                  - dynamodb:BatchGetItem
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${CoursesTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${MembershipsTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${PapersTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${CoursesTableName}/index/*'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${MembershipsTableName}/index/*'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${PapersTableName}/index/*'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}/index/*'
+              - Sid: PapersBucketAccess
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${PapersBucketName}/*'
+              - Sid: WriteApplicationLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}:*'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: OwnerRole
+          Value: Role-2-Backend
+
+  # ---------------------------------------------------------------------------
+  # 3. PDF Processing Execution Role (Role 3)
+  # ---------------------------------------------------------------------------
+  ProcessingExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-processing-role'
+      Description: Least-privilege execution role for PDF upload and question extraction.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: processing-app-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadWritePaperObjects
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${PapersBucketName}/*'
+              - Sid: UpdatePapersAndDraftQuestions
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:BatchWriteItem
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${PapersTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}'
+              - Sid: WriteApplicationLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}:*'
+              - !If
+                - ShouldEnableTextract
+                - Sid: TextractStatelessDocumentExtraction
+                  Effect: Allow
+                  Action:
+                    - textract:DetectDocumentText
+                    - textract:AnalyzeDocument
+                  # AWS Textract stateless APIs do not support resource-level ARNs.
+                  Resource: '*'
+                  Condition:
+                    StringEquals:
+                      aws:RequestedRegion: !Ref AWS::Region
+                - !Ref AWS::NoValue
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: OwnerRole
+          Value: Role-3-Processing
+
+  # ---------------------------------------------------------------------------
+  # 4. AI Classification Execution Role (Role 4)
+  # Bedrock invocation is granted ONLY when SelectedModelArn is explicitly set,
+  # and strictly restricted to that single ARN and approved BedrockRegion.
+  # ---------------------------------------------------------------------------
+  AiExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-ai-role'
+      Description: Least-privilege execution role for AI syllabus-topic classification.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ai-classification-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadSyllabiAndWriteDraftLabels
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:UpdateItem
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${CoursesTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}'
+              - Sid: WriteApplicationLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}:*'
+              - !If
+                - HasApprovedBedrockModel
+                - Sid: InvokeSingleApprovedBedrockModel
+                  Effect: Allow
+                  Action:
+                    - bedrock:InvokeModel
+                  Resource: !Ref SelectedModelArn
+                  Condition:
+                    StringEquals:
+                      aws:RequestedRegion: !Ref BedrockRegion
+                - !Ref AWS::NoValue
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: OwnerRole
+          Value: Role-4-AI
+
+  # ---------------------------------------------------------------------------
+  # 5. Analytics Read-Only Execution Role (Role 6)
+  # ---------------------------------------------------------------------------
+  AnalyticsExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${Environment}-analytics-role'
+      Description: Read-only execution role for student topic frequency analytics.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: analytics-readonly-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadCoursesAndPublishedQuestions
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:BatchGetItem
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${CoursesTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${PapersTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}'
+                  - !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${QuestionsTableName}/index/*'
+              - Sid: WriteApplicationLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApplicationLogGroupName}:*'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: OwnerRole
+          Value: Role-6-Analytics
+
+Outputs:
+  DeveloperReadOnlyPolicyArn:
+    Description: Scoped read-only policy ARN for human developer IAM users/groups.
+    Value: !Ref DeveloperReadOnlyPolicy
+
+  BackendExecutionRoleArn:
+    Description: Execution role ARN for Backend API Lambda (Role 2).
+    Value: !GetAtt BackendExecutionRole.Arn
+
+  ProcessingExecutionRoleArn:
+    Description: Execution role ARN for PDF Processing Lambda (Role 3).
+    Value: !GetAtt ProcessingExecutionRole.Arn
+
+  AiExecutionRoleArn:
+    Description: Execution role ARN for AI Classification Lambda (Role 4).
+    Value: !GetAtt AiExecutionRole.Arn
+
+  AnalyticsExecutionRoleArn:
+    Description: Execution role ARN for Analytics Lambda (Role 6).
+    Value: !GetAtt AnalyticsExecutionRole.Arn

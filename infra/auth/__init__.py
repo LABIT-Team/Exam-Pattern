@@ -1,0 +1,43 @@
+"""Amazon Cognito authentication and authorization helpers for Exam-Pattern."""
+
+from .cognito_jwt_validator import (
+    ACTION_PERMISSIONS,
+    GROUP_PRECEDENCE,
+    AuthorizationError,
+    CognitoAuthConfig,
+    CognitoJwtValidator,
+    CryptoBackendUnavailableError,
+    InvalidIssuerError,
+    InvalidSignatureError,
+    InvalidTokenError,
+    InvalidTokenTypeError,
+    JwksClient,
+    TokenExpiredError,
+    TokenValidationError,
+    authorize_action,
+    build_actor_from_claims,
+    extract_bearer_token,
+    require_groups,
+    resolve_primary_role,
+)
+
+__all__ = [
+    "ACTION_PERMISSIONS",
+    "GROUP_PRECEDENCE",
+    "AuthorizationError",
+    "CognitoAuthConfig",
+    "CognitoJwtValidator",
+    "CryptoBackendUnavailableError",
+    "InvalidIssuerError",
+    "InvalidSignatureError",
+    "InvalidTokenError",
+    "InvalidTokenTypeError",
+    "JwksClient",
+    "TokenExpiredError",
+    "TokenValidationError",
+    "authorize_action",
+    "build_actor_from_claims",
+    "extract_bearer_token",
+    "require_groups",
+    "resolve_primary_role",
+]

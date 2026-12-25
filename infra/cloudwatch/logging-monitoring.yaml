@@ -1,0 +1,188 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >-
+  Exam-Pattern CloudWatch metric filters and optional low-cost alarms for
+  authentication failures, Bedrock AI invocation errors, and response latency.
+  Attaches to the ApplicationLogGroup created by infra/template.yaml.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: exam-pattern
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Lowercase project prefix used for metric namespaces and alarm names.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment (dev, staging, or prod).
+
+  ApplicationLogGroupName:
+    Type: String
+    Default: /exam-pattern/dev/application
+    Description: Existing CloudWatch log group name (output from infra/template.yaml).
+
+  EnableAlarms:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >-
+      Set to true to create CloudWatch alarms and an SNS notification topic.
+      Keep false in dev if staying strictly within minimal Free Plan usage.
+
+  AlertEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    Description: Optional email address for CloudWatch alarm notifications.
+
+  AuthFailureAlarmThreshold:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Number of auth_failure events in 5 minutes before alarming.
+
+  AiErrorAlarmThreshold:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    Description: Number of ai_invocation_error events in 5 minutes before alarming.
+
+  AiLatencyAlarmThresholdMs:
+    Type: Number
+    Default: 10000
+    MinValue: 100
+    Description: Average AI invocation latency (ms) in 5 minutes before alarming.
+
+Conditions:
+  ShouldCreateAlarms: !Equals [!Ref EnableAlarms, 'true']
+  ShouldSubscribeEmail: !And
+    - !Equals [!Ref EnableAlarms, 'true']
+    - !Not [!Equals [!Ref AlertEmail, '']]
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Metric Filters (compatible with JSON logs emitted by secure_logger.py)
+  # ---------------------------------------------------------------------------
+  AuthFailureMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApplicationLogGroupName
+      FilterPattern: '{ $.event = "auth_failure" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub 'ExamPattern/${Environment}'
+          MetricName: AuthFailureCount
+          MetricValue: '1'
+          DefaultValue: 0
+
+  AiInvocationErrorMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApplicationLogGroupName
+      FilterPattern: '{ $.event = "ai_invocation_error" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub 'ExamPattern/${Environment}'
+          MetricName: AiInvocationErrorCount
+          MetricValue: '1'
+          DefaultValue: 0
+
+  AiLatencyMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApplicationLogGroupName
+      FilterPattern: '{ $.event = "ai_invocation" && $.latency_ms = * }'
+      MetricTransformations:
+        - MetricNamespace: !Sub 'ExamPattern/${Environment}'
+          MetricName: AiLatencyMs
+          MetricValue: $.latency_ms
+
+  # ---------------------------------------------------------------------------
+  # Optional Alarms & SNS Alert Topic
+  # ---------------------------------------------------------------------------
+  MonitoringAlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: ShouldCreateAlarms
+    Properties:
+      TopicName: !Sub '${ProjectName}-${Environment}-alerts'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  MonitoringEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: ShouldSubscribeEmail
+    Properties:
+      TopicArn: !Ref MonitoringAlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  AuthFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ShouldCreateAlarms
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-auth-failures'
+      AlarmDescription: High number of authentication failures detected in application logs.
+      Namespace: !Sub 'ExamPattern/${Environment}'
+      MetricName: AuthFailureCount
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref AuthFailureAlarmThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref MonitoringAlertTopic
+
+  AiInvocationErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ShouldCreateAlarms
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-ai-errors'
+      AlarmDescription: Elevated Amazon Bedrock invocation error count detected.
+      Namespace: !Sub 'ExamPattern/${Environment}'
+      MetricName: AiInvocationErrorCount
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref AiErrorAlarmThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref MonitoringAlertTopic
+
+  AiLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: ShouldCreateAlarms
+    Properties:
+      AlarmName: !Sub '${ProjectName}-${Environment}-ai-latency'
+      AlarmDescription: Average Bedrock response latency exceeded configured threshold.
+      Namespace: !Sub 'ExamPattern/${Environment}'
+      MetricName: AiLatencyMs
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref AiLatencyAlarmThresholdMs
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref MonitoringAlertTopic
+
+Outputs:
+  MetricNamespace:
+    Description: CloudWatch custom metric namespace for Exam-Pattern.
+    Value: !Sub 'ExamPattern/${Environment}'
+
+  AlertTopicArn:
+    Condition: ShouldCreateAlarms
+    Description: SNS topic ARN receiving CloudWatch monitoring alerts.
+    Value: !Ref MonitoringAlertTopic
