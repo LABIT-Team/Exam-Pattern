@@ -1,0 +1,10 @@
+# Infrastructure, validation, and security testing dependencies.
+# Backend runtime dependencies remain managed separately in backend/requirements.txt.
+
+PyJWT[crypto]>=2.9.0
+cryptography>=43.0.0
+boto3>=1.35.0
+python-dotenv>=1.0.0
+PyYAML>=6.0.2
+pytest>=8.0.0
+cfn-lint>=1.0.0
