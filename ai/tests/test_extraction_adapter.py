@@ -93,7 +93,7 @@ class ExtractionAdapterTests(unittest.TestCase):
     def test_duplicate_page_number_rejected(self):
         with self.assertRaises(ValueError):
             prepare(extraction([page(1, "text"), page(1, "text")]))
-    
+
     def test_wrong_course_mapping_rejected(self):
         with self.assertRaises(ValueError):
             prepare(extraction(), expected_course_code="OTHER")

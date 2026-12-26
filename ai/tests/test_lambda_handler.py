@@ -47,7 +47,7 @@ class HandlerTests(unittest.TestCase):
         self.event={"schema_version":"0.1","operation":"classify","document":self.document,
                     "syllabus":read("syllabus.json"),"method":"D","max_calls":3,
                     "question_id":segment_exam(self.document)["questions"][0]["id"]}
-    
+
     def test_smoke_result(self):
         response=process_event(self.smoke)
         self.assertTrue(response["ok"])

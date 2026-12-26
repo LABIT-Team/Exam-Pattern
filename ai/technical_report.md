@@ -1,8 +1,8 @@
 # ExamPattern AI — AI engineering technical report
 
-**Team:** LABIT  
-**Component:** Role 4 — AI engineering  
-**Development milestone:** 26 December 2026  
+**Team:** LABIT
+**Component:** Role 4 — AI engineering
+**Development milestone:** 26 December 2026
 **Status:** Development implementation and synthetic Lambda demonstration; production integration and live inference evaluation pending.
 
 ## 1. Objective and approach
