@@ -26,11 +26,12 @@ login credentials during local development.
 
 | File | Responsibility |
 |---|---|
+| `ai/segmentation.py` | Deterministic question and subquestion extraction with source-page references |
 | `ai/bedrock_client.py` | Configurable Amazon Bedrock Converse adapter |
 | `ai/mock_client.py` | Deterministic local test double |
 | `ai/demo_inference.py` | Controlled connectivity and structured-output smoke test |
 | `ai/fixtures/` | Synthetic syllabus, development examples, and evaluation data |
-| `ai/tests/` | Adapter and fixture validation tests |
+| `ai/tests/` | Adapter, fixture, and segmentation tests |
 
 ## Test locally
 
@@ -43,6 +44,40 @@ python -m ai.demo_inference
 
 The default smoke test uses a deterministic mock. Mock output is explicitly
 identified and does not represent measured classification accuracy.
+
+## Question segmentation
+
+The segmentation component accepts a JSON document containing a `paper_id`
+and an ordered array of pages with `page_number` and `text`. Optional
+`course_id` and `is_mock` metadata are retained.
+
+Run the synthetic example from the repository root:
+
+```bash
+python -m ai.segmentation --input ai/fixtures/sample_exam.json --output ai/results/segmentation_sample.json
+```
+
+The sample yields four draft questions: `1(a)`, `1(b)`, `2`, and `3`.
+Each record includes a stable identifier, the question number, inherited
+parent-question context, source page references, a null topic label,
+draft status, and segmentation review notes. Structural ambiguities, such
+as duplicate numbering, missing markers, and possible inline subquestions,
+are flagged for review. Unassigned preamble text is returned separately.
+
+The component is rule-based and requires no model invocation. It supports
+common line-start numbering conventions, nested subquestions, and questions
+that span pages. Inline enumeration, unusual formatting, and OCR errors
+may require additional processing or manual correction. Validation against
+authorized real examination documents is pending.
+
+The output is a provisional internal interface. Production integration
+requires agreement on the shared contracts. See
+[reference segmentation](fixtures/sample_segmentation_expected.json)
+for the expected result on the synthetic fixture.
+
+The local regression suite contains 32 automated tests, including 23
+segmentation tests. These verify behavior on synthetic cases rather than
+establishing accuracy on real examination papers.
 
 ## Bedrock connectivity test
 
@@ -70,8 +105,9 @@ Application interfaces are maintained in [contracts/](../contracts/).
 
 ## Implementation status
 
-The model adapter, mock client, smoke-test interface, and synthetic evaluation
-fixtures are available. Full segmentation, the production classification
-pipeline, validation, Lambda deployment, and comparative evaluation remain
-to be implemented. Actual live test results must be recorded independently
-of mock output.
+The deterministic segmentation component, model adapter, mock client,
+smoke-test interface, and synthetic evaluation fixtures are available.
+Production classification, output validation, Lambda deployment, shared
+contract integration, and comparative evaluation remain to be implemented.
+Successful live model inference has not yet been demonstrated. Actual live
+test results must be recorded independently of mock output.
