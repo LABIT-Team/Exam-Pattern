@@ -84,6 +84,17 @@ def _expand(text, aliases):
     return (text + " " + " ".join(a["expansion"] for a in applied), applied) if applied else (text, [])
 
 
+def retrieve_with_expansion(question_text, index, aliases, *, top_k=DEFAULT_TOP_K):
+    """Run the same bounded retrieval policy used by the VERITAS controller."""
+    initial = index.retrieve(question_text, top_k=top_k)
+    evidence, applied = initial, []
+    if not evidence["candidates"]:
+        expanded, applied = _expand(question_text, aliases)
+        if applied:
+            evidence = index.retrieve(expanded, top_k=top_k)
+    return initial, evidence, applied
+
+
 @dataclass
 class Budget:
     limit: int
@@ -151,12 +162,9 @@ def _one(question, index, examples, aliases, budget, client_for, top_k, guard_en
     elif guard_enabled and scan_question(question["prompt"]):
         status, decision, reason = "skipped_prompt_injection_review", "blocked", "prompt_guard_signal"
     else:
-        initial = index.retrieve(question["prompt"], top_k=top_k)
-        evidence = initial
-        if not evidence["candidates"]:
-            expanded, applied = _expand(question["prompt"], aliases)
-            if applied:
-                evidence = index.retrieve(expanded, top_k=top_k)
+        initial, evidence, applied = retrieve_with_expansion(
+            question["prompt"], index, aliases, top_k=top_k
+        )
         if not evidence["candidates"]:
             status, reason = "skipped_no_evidence", "no_positive_lexical_match"
         else:

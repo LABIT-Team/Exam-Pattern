@@ -33,11 +33,12 @@ login credentials during local development.
 | `ai/retrieval.py` | Deterministic BM25 retrieval over versioned syllabus topics |
 | `ai/retrieval_eval.py` | Development-set retrieval diagnostic |
 | `ai/veritas.py` | Bounded adaptive evidence-guided agent controller (Method D) |
+| `ai/evaluation.py` | Held-out retrieval metrics and bounded live comparison across Methods A–D |
 | `ai/bedrock_client.py` | Configurable Amazon Bedrock Converse adapter |
 | `ai/mock_client.py` | Deterministic local test double |
 | `ai/demo_inference.py` | Controlled connectivity and structured-output smoke test |
 | `ai/fixtures/` | Synthetic syllabus, development examples, and evaluation data |
-| `ai/tests/` | Adapter, fixture, segmentation, classification, prompt-security, retrieval, and adaptive controller tests |
+| `ai/tests/` | Adapter, fixture, segmentation, classification, prompt-security, retrieval, adaptive controller, and evaluation tests |
 
 ## Test locally
 
@@ -119,10 +120,11 @@ quality. The result distinguishes synthetic input from mock inference and
 records separate live and mock invocation counts. The evaluation dataset is
 not consumed by this demonstration.
 
-The regression suite contains 170 tests: nine adapter and fixture tests,
+The regression suite contains 195 tests: nine adapter and fixture tests,
 23 segmentation tests, 36 classification and validation tests, 35 prompt
 engineering and security replay tests, 33 retrieval and evidence
-classification tests, and 34 adaptive controller tests.
+classification tests, 34 adaptive controller tests, and 25 comparative
+evaluation tests.
 
 ### Live classification
 
@@ -360,6 +362,29 @@ token usage, and model latency. The AWS profile, region, and model ID can also
 be provided through environment configuration. Use `--output` with a local
 JSON path to retain the result.
 
+## Comparative evaluation
+
+Run the actual deterministic retrieval diagnostic on the 30-question
+synthetic held-out fixture:
+
+```bash
+python -m ai.evaluation --dataset ai/fixtures/ground_truth.json --syllabus ai/fixtures/syllabus.json --development-examples ai/fixtures/prompt_dev_examples.json --aliases ai/fixtures/veritas_aliases.json --output ai/results/evaluation_retrieval.json
+```
+
+Both Method C and the retrieval stage of Method D return the expected topic
+first for 18 of 20 assigned-topic cases and within the first three for 19 of
+20. The adaptive glossary recovers no additional held-out case in this
+experiment. Four null-label cases nevertheless have positive lexical
+matches, confirming that candidate retrieval alone cannot classify them.
+
+The separate live evaluation path compares all four methods on exactly the
+same selected questions and records accuracy, coverage, valid abstentions,
+technical failures, token usage, latency, and optional cost estimates.
+It requires explicit bounded request limits and rejects mock inference
+provenance. Live inference results are pending. See
+[comparative evaluation protocol](evaluation_protocol.md) for controls,
+definitions, measured retrieval results, limitations and live run steps.
+
 ## Evaluation data
 
 The evaluation set consists of 30 synthetic questions across six DSA syllabus
@@ -376,6 +401,7 @@ Deterministic segmentation, the model adapter, baseline, structured and
 evidence-guided classification, strict output validation, optional input
 screening, synthetic security replay, local retrieval diagnostics, and the bounded VERITAS adaptive controller
 are implemented. Production contract integration, Lambda deployment,
-instructor feedback memory, and comparative live-model evaluation remain
-to be implemented. Successful live model inference has
+instructor feedback memory, and execution of comparative live-model
+evaluation remain pending. The comparative evaluation harness and offline
+held-out retrieval diagnostic are implemented. Successful live model inference has
 not yet been demonstrated. Record live test results independently of mock output.
