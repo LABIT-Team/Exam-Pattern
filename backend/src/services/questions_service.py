@@ -1,0 +1,70 @@
+from repositories import questions as questions_repository
+from repositories.db import get_table
+from services.publishing import publish_question
+
+
+RESOURCE_NAME = "questions"
+
+
+def _resolve_table(table):
+    return table if table is not None else get_table(RESOURCE_NAME)
+
+
+def create_question(data, table=None):
+    """Create a single extracted question using the questions repository."""
+    return questions_repository.create_question(_resolve_table(table), data)
+
+
+def create_questions(questions, table=None):
+    """Create multiple extracted questions using the questions repository."""
+    return questions_repository.create_questions(_resolve_table(table), questions)
+
+
+def get_question(question_id, table=None):
+    """Return a question by ID. Raises NotFoundError when it does not exist."""
+    return questions_repository.get_question_by_id(_resolve_table(table), question_id)
+
+
+def list_questions_for_paper(paper_id, table=None):
+    """Return questions for a paper."""
+    return questions_repository.list_questions_by_paper(_resolve_table(table), paper_id)
+
+
+def list_published_questions_for_paper(paper_id, table=None):
+    """Return only published questions for a paper (student-facing view)."""
+    return questions_repository.list_published_questions_by_paper(
+        _resolve_table(table), paper_id
+    )
+
+
+def set_question_topic(question_id, topic_id, table=None):
+    """Update a question's AI topic classification."""
+    return questions_repository.update_ai_topic_classification(
+        _resolve_table(table), question_id, topic_id
+    )
+
+
+def set_question_status(question_id, status, table=None):
+    """Update a question's status. Raises NotFoundError when missing."""
+    return questions_repository.update_question_status(
+        _resolve_table(table), question_id, status
+    )
+
+
+def publish_question_persisted(question_id, actor, questions_table=None, memberships_table=None):
+    """Publish a draft question and persist the status change.
+
+    Loads the question, applies the existing publishing business rule, then
+    persists the approved status. Membership checks are not enforced here until
+    the team confirms the requirement; authorization remains consistent with the
+    existing publishing rule.
+    """
+    resolved_questions_table = _resolve_table(questions_table)
+    question = questions_repository.get_question_by_id(resolved_questions_table, question_id)
+
+    # Reuse existing rule (role + draft-state validation). Do not duplicate logic.
+    publish_question(question, actor)
+
+    return questions_repository.update_question_status(
+        resolved_questions_table, question_id, "published"
+    )
