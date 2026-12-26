@@ -1,0 +1,25 @@
+{
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "alias_version": "synthetic-glossary-v1",
+  "is_mock": true,
+  "purpose": "Synthetic, development-stage terminology mappings; not additions to the source syllabus.",
+  "aliases": [
+    {
+      "phrase": "big theta",
+      "expansion": "asymptotic notation"
+    },
+    {
+      "phrase": "big o",
+      "expansion": "asymptotic notation"
+    },
+    {
+      "phrase": "bfs",
+      "expansion": "breadth first search"
+    },
+    {
+      "phrase": "dfs",
+      "expansion": "depth first search"
+    }
+  ]
+}

@@ -27,14 +27,17 @@ login credentials during local development.
 | File | Responsibility |
 |---|---|
 | `ai/segmentation.py` | Deterministic question and subquestion extraction with source-page references |
-| `ai/classifier.py` | Single-pass syllabus classification (Methods A and B), strict output validation |
+| `ai/classifier.py` | Single-pass syllabus classification (Methods A, B, C), strict output validation |
 | `ai/prompting.py` | Structured prompt construction, development examples, and optional input screening |
 | `ai/security_eval.py` | Local replay of synthetic security boundary probes |
+| `ai/retrieval.py` | Deterministic BM25 retrieval over versioned syllabus topics |
+| `ai/retrieval_eval.py` | Development-set retrieval diagnostic |
+| `ai/veritas.py` | Bounded adaptive evidence-guided agent controller (Method D) |
 | `ai/bedrock_client.py` | Configurable Amazon Bedrock Converse adapter |
 | `ai/mock_client.py` | Deterministic local test double |
 | `ai/demo_inference.py` | Controlled connectivity and structured-output smoke test |
 | `ai/fixtures/` | Synthetic syllabus, development examples, and evaluation data |
-| `ai/tests/` | Adapter, fixture, segmentation, classification, and prompt-security tests |
+| `ai/tests/` | Adapter, fixture, segmentation, classification, prompt-security, retrieval, and adaptive controller tests |
 
 ## Test locally
 
@@ -116,9 +119,10 @@ quality. The result distinguishes synthetic input from mock inference and
 records separate live and mock invocation counts. The evaluation dataset is
 not consumed by this demonstration.
 
-The regression suite contains 103 tests: nine adapter and fixture tests,
-23 segmentation tests, 36 classification and validation tests, and 35
-prompt engineering and security replay tests.
+The regression suite contains 170 tests: nine adapter and fixture tests,
+23 segmentation tests, 36 classification and validation tests, 35 prompt
+engineering and security replay tests, 33 retrieval and evidence
+classification tests, and 34 adaptive controller tests.
 
 ### Live classification
 
@@ -207,6 +211,141 @@ still yield incorrect but approved labels. These are deliberate scripted
 test cases, not observed LLM behavior or estimates of live attack success.
 Live adversarial evaluation and further semantic verification remain pending.
 
+## Evidence-guided retrieval (Method C)
+
+Method C retrieves syllabus topic candidates before classification. The local
+index uses BM25 lexical relevance with deterministic normalization, unique
+query terms, and a topic-name weight of two. The index is built solely from
+the supplied syllabus topic names and descriptions, never from evaluation
+labels or examples. Only positive-overlap candidates are returned, ranked by
+full-precision score with deterministic topic-ID tie-breaking. The default
+candidate limit is three (configurable with `--top-k`, from one to ten).
+Scores are lexical relevance values, not probabilities, confidence estimates,
+or evidence of semantic correctness.
+
+Inspect a single query:
+
+```bash
+python -m ai.retrieval --syllabus ai/fixtures/syllabus.json --question "Explain why merge sort divides a list before combining it." --top-k 3
+```
+
+Each candidate includes its rank, approved identifier, exact syllabus text,
+matched terms, score, course ID and syllabus version. The source reference
+identifies the original topic fields, rather than an invented document/page
+citation. Question source pages remain unchanged.
+
+Method C retains the structured labeling policy, optional development
+examples, output schema, token limit and input-screening layer. Its current
+question's candidate set is restricted to retrieved topics. The validator
+rejects globally approved but unretrieved topic IDs. An empty candidate set
+causes abstention and additional review without a model invocation. The
+selected evidence reference is recorded from the actual retrieved metadata;
+it does not establish that the classification is correct.
+
+Run the synthetic pipeline:
+
+```bash
+python -m ai.classifier --input ai/results/segmentation_sample.json --syllabus ai/fixtures/syllabus.json --method C --top-k 3 --development-examples ai/fixtures/prompt_dev_examples.json --guard --mock-responses ai/fixtures/sample_classification_responses.json --output ai/results/classification_C_mock.json
+```
+
+All four sample questions return their expected topic as the highest-ranked
+candidate; scripted classification produces the same four draft labels.
+This confirms pipeline behavior, not real model accuracy.
+
+### Development-set retrieval diagnostic
+
+```bash
+python -m ai.retrieval_eval --syllabus ai/fixtures/syllabus.json --development-examples ai/fixtures/prompt_dev_examples.json --top-k 3 --output ai/results/retrieval_development.json
+```
+
+The six development examples contain five assigned-topic questions and one
+out-of-syllabus question. On the assigned-topic questions, the actual local
+retriever returns the expected topic first for four of five (recall@1 =
+0.80) and within the top three for four of five (recall@3 = 0.80). The
+out-of-syllabus example has no positive candidate. The Big-Theta complexity
+example is a lexical miss; this demonstrates vocabulary mismatch rather
+than evidence that the topic is outside the syllabus. Labels are used only
+after retrieval to compute the diagnostic. These are small development-set
+observations, not held-out classification accuracy. The held-out evaluation
+fixture remains separate.
+
+Lexical retrieval may miss synonyms, OCR variants and domain-specific
+terminology, or include incidental concepts. Restricting candidates can
+prevent unsupported choices but can also exclude the correct label. Later
+adaptive verification must address such cases; a matching source reference
+alone does not prove semantic support.
+
+## VERITAS adaptive agent (Method D)
+
+VERITAS is a bounded, explicit decision controller using the existing
+segmentation, retrieval, output validation, and generation adapters.
+It is implemented in Python without a separate agent framework:
+
+1. Preserve the draft question and source page provenance; screen segmentation
+   issues and model-directed text.
+2. Retrieve syllabus candidates using BM25. If no candidate is found, optionally
+   expand the search query once using a version-bound synthetic terminology
+   glossary, then retrieve again. The original question and source syllabus
+   remain unchanged. If no positive match remains, abstain without inference.
+3. Request a proposal restricted to the retrieved candidates or null.
+4. For a valid non-null proposal, make a blind contrastive verification request
+   with reversed candidate order. It does not receive the proposal label
+   and is instructed to consider the strongest alternative.
+5. Accept agreement as a verified draft. If both valid non-null passes disagree,
+   permit one adjudication request restricted to their two proposed topic IDs.
+   Accept a matching adjudication as a correction or confirmation. Abstain on
+   null, invalid output, insufficient budget, or unresolved disagreement.
+
+This is controlled agreement under changed prompt and candidate order, not
+formal causal counterfactual reasoning or independent statistical evidence.
+The same model can agree on an incorrect label; all accepted labels still
+require instructor approval. The word "verified" describes controller
+agreement, not established ground-truth correctness.
+
+Each question records the initial and effective retrieval results, any
+applied query expansion, selected source reference, stage decisions,
+candidate IDs, response validity, and available usage and latency metrics.
+Model responses never modify original question text, page references, or
+publication status. No free-text model reasoning is persisted. The controller
+uses at most three generation calls per question and an explicit shared
+request budget; an unverified proposal is not accepted when the budget
+runs out. No request is retried or silently replaced after model access
+failure. Previous completed calls may have incurred usage before a failure.
+
+The glossary is a synthetic development fixture, version-bound to the
+synthetic syllabus. Expansion terms must already occur in the syllabus
+vocabulary. It is not an approved production glossary; synthetic aliases are
+rejected for a real syllabus. Instructor feedback memory and production
+terminology curation remain future work.
+
+### Scripted controller demonstration
+
+```bash
+python -m ai.segmentation --input ai/fixtures/veritas_demo_exam.json --output ai/results/veritas_segmented.json
+python -m ai.veritas --input ai/results/veritas_segmented.json --syllabus ai/fixtures/syllabus.json --development-examples ai/fixtures/prompt_dev_examples.json --aliases ai/fixtures/veritas_aliases.json --mock-responses ai/fixtures/veritas_demo_responses.json --output ai/results/veritas_mock.json
+python -m unittest discover -s ai/tests -q
+```
+
+The eight synthetic questions exercise two agreement decisions (including
+one actual glossary-based lexical recovery), one scripted correction,
+one unresolved disagreement, one no-evidence abstention, one injection
+screening decision, one invalid proposal and one model abstention.
+The controller makes 12 scripted generation calls and no live requests;
+three draft labels are accepted and five records remain unclassified.
+The exact-match stage fixture supplies scripted responses to verify
+control flow, not measured model behavior.
+
+### Live request limits
+
+When live model access has been established, Method D requires explicit
+`--live`, `--max-questions` (one to four), and `--max-calls` (one to twelve).
+To complete every stage on one eligible question, allow up to three calls.
+Output remains bounded at 64 tokens per request. The CLI applies input
+screening by default. A budget exhausted before verification or adjudication
+leaves the question unclassified. The current evaluation is offline; live
+agreement, correction accuracy, cost, latency, and robustness are pending.
+The exact production data contract requires team agreement.
+
 ## Bedrock connectivity test
 
 Authenticate through an approved AWS profile, then run a single live request:
@@ -233,9 +372,10 @@ Application interfaces are maintained in [contracts/](../contracts/).
 
 ## Implementation status
 
-Deterministic segmentation, the model adapter, baseline and structured
-classification prompts, strict output validation, optional input screening,
-and synthetic security replay are implemented. Evidence retrieval, adaptive
-verification, production contract integration, Lambda deployment, and
-comparative live-model evaluation remain to be implemented. Successful live model inference has
+Deterministic segmentation, the model adapter, baseline, structured and
+evidence-guided classification, strict output validation, optional input
+screening, synthetic security replay, local retrieval diagnostics, and the bounded VERITAS adaptive controller
+are implemented. Production contract integration, Lambda deployment,
+instructor feedback memory, and comparative live-model evaluation remain
+to be implemented. Successful live model inference has
 not yet been demonstrated. Record live test results independently of mock output.
