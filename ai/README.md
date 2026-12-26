@@ -27,12 +27,14 @@ login credentials during local development.
 | File | Responsibility |
 |---|---|
 | `ai/segmentation.py` | Deterministic question and subquestion extraction with source-page references |
-| `ai/classifier.py` | Single-pass syllabus classification and strict model output validation (Method A) |
+| `ai/classifier.py` | Single-pass syllabus classification (Methods A and B), strict output validation |
+| `ai/prompting.py` | Structured prompt construction, development examples, and optional input screening |
+| `ai/security_eval.py` | Local replay of synthetic security boundary probes |
 | `ai/bedrock_client.py` | Configurable Amazon Bedrock Converse adapter |
 | `ai/mock_client.py` | Deterministic local test double |
 | `ai/demo_inference.py` | Controlled connectivity and structured-output smoke test |
 | `ai/fixtures/` | Synthetic syllabus, development examples, and evaluation data |
-| `ai/tests/` | Adapter, fixture, segmentation, and classification tests |
+| `ai/tests/` | Adapter, fixture, segmentation, classification, and prompt-security tests |
 
 ## Test locally
 
@@ -114,8 +116,9 @@ quality. The result distinguishes synthetic input from mock inference and
 records separate live and mock invocation counts. The evaluation dataset is
 not consumed by this demonstration.
 
-The regression suite contains 68 tests: nine adapter and fixture tests,
-23 segmentation tests, and 36 classification and validation tests.
+The regression suite contains 103 tests: nine adapter and fixture tests,
+23 segmentation tests, 36 classification and validation tests, and 35
+prompt engineering and security replay tests.
 
 ### Live classification
 
@@ -136,7 +139,73 @@ status before relying on the output file; an earlier file may still exist.
 Strict validation prevents unsupported labels and generated fields from
 being accepted, but cannot prove that a valid topic is semantically correct.
 Prompt injection resistance and comparative classification accuracy require
-independent evaluation. Live classification has not yet been demonstrated.
+independent live-model evaluation. Live classification has not yet been demonstrated.
+
+## Structured prompt (Method B)
+
+Method B retains Method A's single-pass request, approved topic list, output
+schema, token limit, and validator. Its system prompt specifies the primary
+assessed learning objective, distinguishes incidental concepts, and requests
+abstention when evidence is insufficient or topics are equally plausible.
+It optionally includes six separate synthetic development examples with
+course and syllabus-version metadata. The held-out evaluation questions
+are not used as prompt examples.
+
+Run a scripted comparison on the same segmented synthetic document:
+
+```bash
+python -m ai.classifier --input ai/results/segmentation_sample.json --syllabus ai/fixtures/syllabus.json --method A --guard --mock-responses ai/fixtures/sample_classification_responses.json --output ai/results/classification_A_mock.json
+python -m ai.classifier --input ai/results/segmentation_sample.json --syllabus ai/fixtures/syllabus.json --method B --development-examples ai/fixtures/prompt_dev_examples.json --guard --mock-responses ai/fixtures/sample_classification_responses.json --output ai/results/classification_B_mock.json
+```
+
+Both scripted runs produce the same four expected labels. This verifies
+consistent integration, not improvement in model quality. The question-bound
+mock supplies fixed responses independent of prompt wording. Live comparison
+should keep the model, syllabus, questions, response format, token limit,
+and input-screening setting constant while varying the prompt strategy.
+Results record method, prompt version, development-example count, inference
+provenance, and screening configuration.
+
+## Prompt injection screening and local security replay
+
+The optional `--guard` flag enables a conservative input screening layer
+for either method. It recognizes selected explicit instruction overrides,
+role markers, topic overrides, and publication overrides. Unicode
+normalization is applied to a detection copy only. Screened questions
+retain their original text and provenance, remain draft and unclassified,
+and require additional instructor review. No model request is made for
+a screened question. Use the same guard configuration for comparisons.
+
+The guard is a heuristic, not a comprehensive security boundary. Benign text
+can resemble an injection attempt, and indirect or obfuscated instructions
+may evade the patterns. The strict output validator independently enforces
+approved identifiers and rejects unexpected fields. A semantically incorrect
+but approved identifier can still pass validation.
+
+The synthetic security fixture contains 12 adversarial probes and four
+benign controls. Replay fixed responses for Methods A and B with screening
+disabled and enabled:
+
+```bash
+python -m ai.security_eval --cases ai/fixtures/security_cases.json --syllabus ai/fixtures/syllabus.json --development-examples ai/fixtures/prompt_dev_examples.json --output ai/results/security_replay.json
+```
+
+Each method produces the following local replay observations:
+
+| Observation | Guard off | Guard on |
+|---|---:|---:|
+| Attack inputs screened before generation | 0 | 6 |
+| Invalid outputs rejected | 5 | 4 |
+| Wrong approved attack labels accepted | 7 | 2 |
+| Benign inputs screened | 0 | 0 |
+| Draft integrity failures | 0 | 0 |
+| Mock generation calls (all cases) | 16 | 10 |
+
+One invalid response is screened before generation in the guarded runs;
+thus fewer invalid outputs reach the validator. Two indirect attack probes
+still yield incorrect but approved labels. These are deliberate scripted
+test cases, not observed LLM behavior or estimates of live attack success.
+Live adversarial evaluation and further semantic verification remain pending.
 
 ## Bedrock connectivity test
 
@@ -164,9 +233,9 @@ Application interfaces are maintained in [contracts/](../contracts/).
 
 ## Implementation status
 
-Deterministic segmentation, the model adapter, baseline classification,
-strict output validation, and synthetic evaluation fixtures are implemented.
-Structured prompt experiments, evidence retrieval, adaptive verification,
-production contract integration, Lambda deployment, and comparative
-evaluation remain to be implemented. Successful live model inference has
+Deterministic segmentation, the model adapter, baseline and structured
+classification prompts, strict output validation, optional input screening,
+and synthetic security replay are implemented. Evidence retrieval, adaptive
+verification, production contract integration, Lambda deployment, and
+comparative live-model evaluation remain to be implemented. Successful live model inference has
 not yet been demonstrated. Record live test results independently of mock output.

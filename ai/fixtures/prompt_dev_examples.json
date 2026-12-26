@@ -38,5 +38,7 @@
       "expected_topic_id": "T06",
       "expected_review_required": false
     }
-  ]
+  ],
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1"
 }
