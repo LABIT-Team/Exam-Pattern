@@ -123,3 +123,10 @@ recall is neither classification accuracy nor measured resistance to
 prompt injection. A verifier can agree on an incorrect classification.
 Successful live model inference, live comparison and production
 integration remain pending.
+
+## Additional robustness experiments
+
+The [robustness protocol](robustness_protocol.md) specifies isolated
+synthetic prompt-injection comparisons and repeated identical-input
+decisions. Its default offline planner executes no models; live
+measurements require explicit configuration and verified inference access.

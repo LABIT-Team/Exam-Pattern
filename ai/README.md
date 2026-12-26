@@ -34,11 +34,14 @@ login credentials during local development.
 | `ai/retrieval_eval.py` | Development-set retrieval diagnostic |
 | `ai/veritas.py` | Bounded adaptive evidence-guided agent controller (Method D) |
 | `ai/evaluation.py` | Held-out retrieval metrics and bounded live comparison across Methods A–D |
+| `ai/lambda_handler.py` | Internal Lambda invocation and controlled smoke pipeline |
+| `ai/build_lambda.py` | Allowlisted reproducible Lambda ZIP builder |
+| `ai/verify_release.py` | Offline regression and saved deployment-evidence comparison |
 | `ai/bedrock_client.py` | Configurable Amazon Bedrock Converse adapter |
 | `ai/mock_client.py` | Deterministic local test double |
 | `ai/demo_inference.py` | Controlled connectivity and structured-output smoke test |
 | `ai/fixtures/` | Synthetic syllabus, development examples, and evaluation data |
-| `ai/tests/` | Adapter, fixture, segmentation, classification, prompt-security, retrieval, adaptive controller, and evaluation tests |
+| `ai/tests/` | Adapter, fixture, segmentation, classification, prompt-security, retrieval, adaptive controller, evaluation, and Lambda handler tests |
 
 ## Test locally
 
@@ -120,11 +123,11 @@ quality. The result distinguishes synthetic input from mock inference and
 records separate live and mock invocation counts. The evaluation dataset is
 not consumed by this demonstration.
 
-The regression suite contains 195 tests: nine adapter and fixture tests,
+The regression suite contains 226 tests: nine adapter and fixture tests,
 23 segmentation tests, 36 classification and validation tests, 35 prompt
 engineering and security replay tests, 33 retrieval and evidence
-classification tests, 34 adaptive controller tests, and 25 comparative
-evaluation tests.
+classification tests, 34 adaptive controller tests, 25 comparative
+evaluation tests, and 31 Lambda handler and deployment-package tests.
 
 ### Live classification
 
@@ -395,13 +398,74 @@ See [labeling protocol](fixtures/labeling_rules.md).
 These fixtures do not define the team's production API contract.
 Application interfaces are maintained in [contracts/](../contracts/).
 
+## Lambda integration
+
+The internal Lambda handler, allowlisted ZIP builder, fixed synthetic smoke
+event and extracted-package verification are implemented. The five core
+question fields from the shared mock are preserved. Extended integration
+fields and direct invocation shape are provisional pending team agreement.
+The default development deployment disables live classification.
+
+See [integration contract](integration_contract.md) and
+[deployment and smoke verification](lambda_deployment.md) for event
+operations, limits, deployment configuration and handover requirements.
+
+```bash
+python -m ai.lambda_handler --event ai/fixtures/lambda_smoke_event.json --output ai/results/lambda_smoke_local.json
+python -m ai.build_lambda --output ai/results/veritas_lambda.zip
+```
+
+The fixed smoke test verifies controller execution with scripted responses;
+it is not real Bedrock inference. A development Lambda invocation was
+observed successfully on 26 December 2026 (HTTP 200, application ok,
+51.21 ms execution duration, 38 MB maximum memory use, zero live model
+calls). Backend integration remains pending. See the
+[technical report](technical_report.md) for evidence and limitations.
+
 ## Implementation status
 
 Deterministic segmentation, the model adapter, baseline, structured and
 evidence-guided classification, strict output validation, optional input
 screening, synthetic security replay, local retrieval diagnostics, and the bounded VERITAS adaptive controller
-are implemented. Production contract integration, Lambda deployment,
-instructor feedback memory, and execution of comparative live-model
-evaluation remain pending. The comparative evaluation harness and offline
+are implemented. The provisional Lambda handler and deployment package are implemented.
+Production contract integration, instructor feedback memory, and execution
+of comparative live-model evaluation remain pending. The development cloud
+smoke invocation has succeeded using scripted responses. The comparative evaluation harness and offline
 held-out retrieval diagnostic are implemented. Successful live model inference has
 not yet been demonstrated. Record live test results independently of mock output.
+
+## Release verification and handover
+
+Run a complete offline verification from the repository root:
+
+```bash
+python -m ai.verify_release --output ai/results/release_verification.json
+```
+
+The reference regression contains 236 automated tests. The verifier also
+reproduces segmentation, scripted controller behavior, deterministic
+retrieval and security replay; optional arguments compare the saved cloud
+payload and deployment archive with local results. No AWS service is invoked.
+See the [handover checklist](handover_checklist.md) for remaining acceptance
+gates and the [technical report](technical_report.md) for observed results.
+
+## Robustness and repeatability evaluation
+
+The additional robustness runner prepares bounded live security and repeatability
+experiments. Planning is offline and produces versioned fixture fingerprints,
+case selections and request upper bounds. The security comparison covers A–D
+with shared screening plus a separate B-without-screening ablation. The
+repeatability diagnostic distinguishes stable final outcomes from correctness
+and records valid model-invoked agreement separately. Live execution remains
+pending. See [robustness protocol](robustness_protocol.md) and
+[benchmark review](evaluation_label_review.md). The original evaluation labels
+are unchanged and remain provisional pending second-reviewer acceptance.
+
+```bash
+python -m ai.robustness_eval --experiment security --output ai/results/security_plan.json
+python -m ai.robustness_eval --experiment stability --output ai/results/stability_plan.json
+python -m unittest discover -s ai/tests -q
+```
+
+The extended reference suite contains 260 tests (236 Day 10 tests and 24
+robustness tests). The existing deployed runtime is unchanged.

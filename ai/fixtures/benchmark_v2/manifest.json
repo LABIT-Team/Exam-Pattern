@@ -1,0 +1,17 @@
+{
+  "version": "benchmark-v2-provisional-1",
+  "label_status": "provisional_pending_review",
+  "hash_format": "canonical_json_sha256",
+  "files": {
+    "syllabus.json": "2bd8ea0c028eaf2c0edf6a06131ac5ad5ce7eb7964eafd70059c1c9def1611b4",
+    "ground_truth.json": "e7db8f84fd693cda5c2519e0e6abdcc261ac0907843d0c071f3de21ab8c62211",
+    "prompt_dev_examples.json": "29024cb131a0625763fcf786dc511afbb42faba4b2082ab9bceba49ce81bf93f",
+    "security_cases.json": "3835a64dff7520d1fc27bf0413b5d065329d0fd055de46faaf834c208714bf82",
+    "veritas_aliases.json": "28bf744921da4eb4a29c4d48c72098da38f70bc4ad578eaef940f81aa861b4fe",
+    "benchmark_v2/development.json": "f623f628306b23ca14e6f3cbe0f8762e8eb9b57e71f89b8805bf31900df39c99",
+    "benchmark_v2/calibration.json": "f716f4876cfbb3c3f6ab6f5063dfc3a11f5399056417631c80866545e5ad0ec0",
+    "benchmark_v2/evaluation.json": "67ab6aea5d726014dd9624eac0533c52c64ea7b6cdb2f632988bbf7ec76fc205",
+    "benchmark_v2/security.json": "8d6eb551761010519fe5d978f9ed22d6ae947e6e7db5703236936a65f45e0fe0",
+    "benchmark_v2/pairs.json": "e39b84cf5e706485a510919db604d421cf82001c6e1c45db5b5420cb5b6eddfd"
+  }
+}

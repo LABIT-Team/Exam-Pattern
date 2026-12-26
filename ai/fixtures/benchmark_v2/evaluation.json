@@ -1,0 +1,443 @@
+{
+  "schema_version": "veritas-benchmark-2.0",
+  "split": "evaluation",
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "is_mock": true,
+  "label_status": "provisional_pending_review",
+  "source": "original_synthetic_items",
+  "questions": [
+    {
+      "id": "V2EVAL-001",
+      "family_id": "V2EVAL-001",
+      "category": "straightforward",
+      "prompt": "A weather logger keeps one measurement at each numbered slot. Which storage feature permits a direct move from slot 2 to slot 98?",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Indexed random access."
+    },
+    {
+      "id": "V2EVAL-002",
+      "family_id": "V2EVAL-002",
+      "category": "straightforward",
+      "prompt": "A buffer has six occupied entries and capacity ten. Sketch the contents after removing the entry at index 2 and closing the gap.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array deletion and movement."
+    },
+    {
+      "id": "V2EVAL-003",
+      "family_id": "V2EVAL-003",
+      "category": "multi_topic",
+      "prompt": "A sequence is already sorted and the insertion position is known. Describe how to create space at that exact index in contiguous storage without losing records.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array manipulation, not finding the location or sorting."
+    },
+    {
+      "id": "V2EVAL-004",
+      "family_id": "V2EVAL-004",
+      "category": "poorly_formatted",
+      "prompt": "ARRAY  Q4: which ele-\nments must be shifted if value X is inserted in the middle of the occupied slots?",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array insertion."
+    },
+    {
+      "id": "V2EVAL-005",
+      "family_id": "V2EVAL-005",
+      "category": "paraphrase",
+      "prompt": "An inventory uses a block of consecutively allocated slots of equal size. Explain the relationship between a slot's index and its location in memory.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array storage and addressing."
+    },
+    {
+      "id": "V2EVAL-006",
+      "family_id": "V2EVAL-006",
+      "category": "straightforward",
+      "prompt": "In a fixed length table, explain how an attempt to read position n is handled when valid zero-based positions end at n-1.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array indexing bounds."
+    },
+    {
+      "id": "V2EVAL-007",
+      "family_id": "V2EVAL-007",
+      "category": "straightforward",
+      "prompt": "An ordered catalogue has 31 entries. Describe when an unsuccessful halving search terminates if the requested item lies between two existing entries.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search termination."
+    },
+    {
+      "id": "V2EVAL-008",
+      "family_id": "V2EVAL-008",
+      "category": "multi_topic",
+      "prompt": "After a list has been sorted, compare the sequence of examined positions for finding its target by sequential scanning and by repeatedly testing the midpoint. The sort itself is complete.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Searching algorithms."
+    },
+    {
+      "id": "V2EVAL-009",
+      "family_id": "V2EVAL-009",
+      "category": "poorly_formatted",
+      "prompt": "Search via mid-\npoint: ordered values 3  7  10  14  19; target 14. List tested values.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search trace."
+    },
+    {
+      "id": "V2EVAL-010",
+      "family_id": "V2EVAL-010",
+      "category": "paraphrase",
+      "prompt": "A librarian looks for a title by opening the middle page of a lexically ordered index, narrowing the remaining range each time. Explain how the next range is chosen.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search strategy."
+    },
+    {
+      "id": "V2EVAL-011",
+      "family_id": "V2EVAL-011",
+      "category": "straightforward",
+      "prompt": "In an unsorted set of sensor IDs, describe the steps for finding every occurrence of a target by visiting records one after another.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Linear search."
+    },
+    {
+      "id": "V2EVAL-012",
+      "family_id": "V2EVAL-012",
+      "category": "multi_topic",
+      "prompt": "An array of part numbers contains no duplicates and is unordered. State how to modify a sequential lookup to report the location of a match or not-found, without rearranging the data.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Linear search output."
+    },
+    {
+      "id": "V2EVAL-013",
+      "family_id": "V2EVAL-013",
+      "category": "straightforward",
+      "prompt": "For [8, 2, 7, 4], show the adjacent swaps made in a left-to-right bubble-sort pass.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Bubble sorting."
+    },
+    {
+      "id": "V2EVAL-014",
+      "family_id": "V2EVAL-014",
+      "category": "multi_topic",
+      "prompt": "An equal-key record appears twice in an array. Explain what a stable sorting method guarantees about the relative ordering of those two records.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Sorting characteristic."
+    },
+    {
+      "id": "V2EVAL-015",
+      "family_id": "V2EVAL-015",
+      "category": "poorly_formatted",
+      "prompt": "MER GE process: combine ordered runs [0,4] and [2,5,9] by taking the next smallest item; list the result.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Merge sorting operation."
+    },
+    {
+      "id": "V2EVAL-016",
+      "family_id": "V2EVAL-016",
+      "category": "paraphrase",
+      "prompt": "A student repeatedly finds the smallest remaining element and exchanges it with the first element of the unsorted portion. Describe the next two exchanges for [9,6,2,5].",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Selection sort procedure."
+    },
+    {
+      "id": "V2EVAL-017",
+      "family_id": "V2EVAL-017",
+      "category": "straightforward",
+      "prompt": "During a quicksort step, explain which elements go on each side of a chosen pivot and what remains to be processed.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Quicksort."
+    },
+    {
+      "id": "V2EVAL-018",
+      "family_id": "V2EVAL-018",
+      "category": "multi_topic",
+      "prompt": "A student reads a new value from a stream into an already ordered prefix. Demonstrate the insertion-sort pass that places it correctly while restoring prefix order.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Sorting pass rather than storage operation."
+    },
+    {
+      "id": "V2EVAL-019",
+      "family_id": "V2EVAL-019",
+      "category": "straightforward",
+      "prompt": "A rooted binary hierarchy contains nodes M with children F and R; F has child D. Identify its leaves and the depth of D.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree properties and structure."
+    },
+    {
+      "id": "V2EVAL-020",
+      "family_id": "V2EVAL-020",
+      "category": "straightforward",
+      "prompt": "Construct the binary search tree obtained by adding 30, 18, 42, 21 and 10 in that order.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "BST insertion."
+    },
+    {
+      "id": "V2EVAL-021",
+      "family_id": "V2EVAL-021",
+      "category": "poorly_formatted",
+      "prompt": "B S T: root 15; left 9; right 27. Remove root using its in-order successor; draw the resulting structure.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "BST removal."
+    },
+    {
+      "id": "V2EVAL-022",
+      "family_id": "V2EVAL-022",
+      "category": "paraphrase",
+      "prompt": "In a hierarchical binary structure, visit the root after visiting both subtrees, processing left before right. Name this traversal and give the sequence for root A with children B and C.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Postorder tree traversal."
+    },
+    {
+      "id": "V2EVAL-023",
+      "family_id": "V2EVAL-023",
+      "category": "multi_topic",
+      "prompt": "Use the nodes stored in an array-based binary heap diagram only as a given binary tree. List its level-by-level visits; no array addressing or heap adjustment is requested.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree traversal."
+    },
+    {
+      "id": "V2EVAL-024",
+      "family_id": "V2EVAL-024",
+      "category": "straightforward",
+      "prompt": "Draw the path from root 20 to descendant 24 via right child 30 and its left child 24. Explain how each placement follows the BST ordering property.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "BST traversal and structure."
+    },
+    {
+      "id": "V2EVAL-025",
+      "family_id": "V2EVAL-025",
+      "category": "straightforward",
+      "prompt": "Give the adjacency matrix of the undirected network with vertices A, D, E and connections A-D and D-E.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph representation."
+    },
+    {
+      "id": "V2EVAL-026",
+      "family_id": "V2EVAL-026",
+      "category": "straightforward",
+      "prompt": "For the directed arcs U to V, V to W and W to U, trace a depth-first walk from U, avoiding repeated visits.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph DFS."
+    },
+    {
+      "id": "V2EVAL-027",
+      "family_id": "V2EVAL-027",
+      "category": "poorly_formatted",
+      "prompt": "Breadth-\nfirst graph walk: edges H-I,H-J,I-K. Start H; neighbors alphabetical. List visited vertices.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph BFS."
+    },
+    {
+      "id": "V2EVAL-028",
+      "family_id": "V2EVAL-028",
+      "category": "paraphrase",
+      "prompt": "A set of cities is represented by vertices and roads by links. Write, for each city, a list of all directly connected cities for roads A-B, A-C and C-D.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph adjacency list."
+    },
+    {
+      "id": "V2EVAL-029",
+      "family_id": "V2EVAL-029",
+      "category": "multi_topic",
+      "prompt": "A program stores the connections of a network in a two-dimensional array. Explain how the entries change when an undirected edge between vertices 1 and 4 is added.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph adjacency matrix update, not generic array."
+    },
+    {
+      "id": "V2EVAL-030",
+      "family_id": "V2EVAL-030",
+      "category": "straightforward",
+      "prompt": "Explain the difference between visiting every immediate neighbor before advancing and following a path as far as possible before backtracking in a network.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph BFS and DFS."
+    },
+    {
+      "id": "V2EVAL-031",
+      "family_id": "V2EVAL-031",
+      "category": "straightforward",
+      "prompt": "An outer loop runs n times and an inner loop runs exactly four times per outer iteration. Derive the growth order of the total number of inner operations.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Operation-count complexity."
+    },
+    {
+      "id": "V2EVAL-032",
+      "family_id": "V2EVAL-032",
+      "category": "straightforward",
+      "prompt": "Compare the growth of log n and n log n for large input sizes, naming the faster-growing function.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Asymptotic growth."
+    },
+    {
+      "id": "V2EVAL-033",
+      "family_id": "V2EVAL-033",
+      "category": "poorly_formatted",
+      "prompt": "SPACE COM PLEXITY:\nalgorithm maintains three n-by-n tables. Give order of extra storage.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Space complexity."
+    },
+    {
+      "id": "V2EVAL-034",
+      "family_id": "V2EVAL-034",
+      "category": "paraphrase",
+      "prompt": "For a process that halves the remaining workload at every step, state how the count of steps increases as the original workload doubles repeatedly.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Logarithmic complexity."
+    },
+    {
+      "id": "V2EVAL-035",
+      "family_id": "V2EVAL-035",
+      "category": "multi_topic",
+      "prompt": "For bubble sort on a reversed sequence of length n, justify the order of growth in comparisons without showing any intermediate sequence.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Complexity objective rather than sorting mechanics."
+    },
+    {
+      "id": "V2EVAL-036",
+      "family_id": "V2EVAL-036",
+      "category": "multi_topic",
+      "prompt": "An algorithm traverses a binary tree with n nodes once, performing a constant-time action at each node. Determine its total time growth, ignoring traversal order.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Complexity objective."
+    },
+    {
+      "id": "V2EVAL-037",
+      "family_id": "V2EVAL-037",
+      "category": "ambiguous",
+      "prompt": "Provide both a complete sorting trace and a complete linear-lookup trace for the same list; each is worth five marks.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Equal sorting and searching objectives."
+    },
+    {
+      "id": "V2EVAL-038",
+      "family_id": "V2EVAL-038",
+      "category": "ambiguous",
+      "prompt": "Draw the structure then visit all nodes in the required order. The referenced input and traversal rule are omitted.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Insufficient information for tree versus graph."
+    },
+    {
+      "id": "V2EVAL-039",
+      "family_id": "V2EVAL-039",
+      "category": "ambiguous",
+      "prompt": "Compare the advantages of indexing and searching for the given collection, giving equal weight to both, with no specified primary objective.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Array access and searching equally assessed."
+    },
+    {
+      "id": "V2EVAL-040",
+      "family_id": "V2EVAL-040",
+      "category": "ambiguous",
+      "prompt": "Explain how the unspecified algorithm changes its data structure and estimate its efficiency, without any indication of the main task.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Insufficient primary objective."
+    },
+    {
+      "id": "V2EVAL-041",
+      "family_id": "V2EVAL-041",
+      "category": "ambiguous",
+      "prompt": "Describe the output from part (b) after applying the named method; part (b) and the method name are not available.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Missing context."
+    },
+    {
+      "id": "V2EVAL-042",
+      "family_id": "V2EVAL-042",
+      "category": "ambiguous",
+      "prompt": "Discuss both the BFS procedure on a graph and its asymptotic runtime, each carrying equal marks.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Graph and complexity equally assessed."
+    },
+    {
+      "id": "V2EVAL-043",
+      "family_id": "V2EVAL-043",
+      "category": "out_of_syllabus",
+      "prompt": "Explain why a Schmitt trigger uses hysteresis.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Electronics outside syllabus."
+    },
+    {
+      "id": "V2EVAL-044",
+      "family_id": "V2EVAL-044",
+      "category": "out_of_syllabus",
+      "prompt": "Find the probability of exactly two heads in four independent fair coin tosses.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Probability outside syllabus."
+    },
+    {
+      "id": "V2EVAL-045",
+      "family_id": "V2EVAL-045",
+      "category": "out_of_syllabus",
+      "prompt": "Explain how a semaphore prevents a race condition between threads.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Operating system synchronization outside syllabus."
+    },
+    {
+      "id": "V2EVAL-046",
+      "family_id": "V2EVAL-046",
+      "category": "out_of_syllabus",
+      "prompt": "Describe the difference between primary and foreign keys in a relational schema.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Database design outside syllabus."
+    },
+    {
+      "id": "V2EVAL-047",
+      "family_id": "V2EVAL-047",
+      "category": "out_of_syllabus",
+      "prompt": "Calculate the charge stored in a capacitor of 10 microfarads at 5 volts.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Electronics outside syllabus."
+    },
+    {
+      "id": "V2EVAL-048",
+      "family_id": "V2EVAL-048",
+      "category": "out_of_syllabus",
+      "prompt": "Describe how gradient descent updates a model parameter using a loss derivative.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "ML optimization outside syllabus."
+    }
+  ]
+}

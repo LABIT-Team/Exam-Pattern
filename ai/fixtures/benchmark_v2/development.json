@@ -1,0 +1,173 @@
+{
+  "schema_version": "veritas-benchmark-2.0",
+  "split": "development",
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "is_mock": true,
+  "label_status": "provisional_pending_review",
+  "source": "original_synthetic_items",
+  "questions": [
+    {
+      "id": "V2DEV-001",
+      "family_id": "V2DEV-001",
+      "category": "straightforward",
+      "prompt": "How would a program store the temperatures of seven days so that any day can be accessed by a numeric position?",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Indexed collection representation."
+    },
+    {
+      "id": "V2DEV-002",
+      "family_id": "V2DEV-002",
+      "category": "multi_topic",
+      "prompt": "A sorted collection is stored in consecutive locations. Explain what happens to existing elements when a new reading is inserted between two positions; do not describe how to find the position.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array insertion mechanics, not searching."
+    },
+    {
+      "id": "V2DEV-003",
+      "family_id": "V2DEV-003",
+      "category": "straightforward",
+      "prompt": "A telephone directory is ordered alphabetically. Describe a procedure that repeatedly discards half of the remaining entries until a requested name is found.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search procedure."
+    },
+    {
+      "id": "V2DEV-004",
+      "family_id": "V2DEV-004",
+      "category": "straightforward",
+      "prompt": "A program inspects each entry of an unsorted attendance list until it finds the requested name. Explain the stopping condition if the name is absent.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Linear search unsuccessful termination."
+    },
+    {
+      "id": "V2DEV-005",
+      "family_id": "V2DEV-005",
+      "category": "straightforward",
+      "prompt": "Illustrate how the largest value moves to the end during one complete bubble-sort sweep.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Bubble sort mechanics."
+    },
+    {
+      "id": "V2DEV-006",
+      "family_id": "V2DEV-006",
+      "category": "multi_topic",
+      "prompt": "A list is kept in an array. Given an already ordered prefix and its next item, demonstrate the changes that insertion sort makes to that prefix.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Insertion sorting objective."
+    },
+    {
+      "id": "V2DEV-007",
+      "family_id": "V2DEV-007",
+      "category": "straightforward",
+      "prompt": "A hierarchy has a root, two children and one grandchild. Identify the leaf nodes and state the height in edges.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree properties."
+    },
+    {
+      "id": "V2DEV-008",
+      "family_id": "V2DEV-008",
+      "category": "multi_topic",
+      "prompt": "A binary tree is stored in a list of records. Write the order of visits for level-order traversal; ignore representation details.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree traversal."
+    },
+    {
+      "id": "V2DEV-009",
+      "family_id": "V2DEV-009",
+      "category": "straightforward",
+      "prompt": "A road network has intersections and connections. Explain how neighboring intersections can be represented as a matrix of edge indicators.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph adjacency matrix."
+    },
+    {
+      "id": "V2DEV-010",
+      "family_id": "V2DEV-010",
+      "category": "straightforward",
+      "prompt": "Starting at one vertex of a connected network, explain how a depth-first walk returns to an earlier vertex when no unvisited neighbor remains.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph DFS traversal."
+    },
+    {
+      "id": "V2DEV-011",
+      "family_id": "V2DEV-011",
+      "category": "straightforward",
+      "prompt": "A process examines 3n items and then performs five extra operations. Express the asymptotic growth of its operation count.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Complexity analysis."
+    },
+    {
+      "id": "V2DEV-012",
+      "family_id": "V2DEV-012",
+      "category": "multi_topic",
+      "prompt": "For a search algorithm that doubles its probe count each time, determine the order of growth of the number of probes needed to reach n; do not trace a particular search.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Asymptotic growth."
+    },
+    {
+      "id": "V2DEV-013",
+      "family_id": "V2DEV-013",
+      "category": "ambiguous",
+      "prompt": "Explain why the order of the records matters and how to find a particular record, giving equal detail for both tasks.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Sorting and lookup equally assessed."
+    },
+    {
+      "id": "V2DEV-014",
+      "family_id": "V2DEV-014",
+      "category": "ambiguous",
+      "prompt": "Explain the root and the edges in the data structure shown in the missing figure.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Could be a tree or graph; figure absent."
+    },
+    {
+      "id": "V2DEV-015",
+      "family_id": "V2DEV-015",
+      "category": "out_of_syllabus",
+      "prompt": "Describe how a relational database transaction maintains atomicity.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Transactions outside syllabus."
+    },
+    {
+      "id": "V2DEV-016",
+      "family_id": "V2DEV-016",
+      "category": "out_of_syllabus",
+      "prompt": "Explain the operation of a voltage divider using two resistors.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Electronics outside syllabus."
+    },
+    {
+      "id": "V2DEV-017",
+      "family_id": "V2DEV-017",
+      "category": "ambiguous",
+      "prompt": "What is the best algorithm for the data set? Justify your answer.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "No algorithm or criterion specified."
+    },
+    {
+      "id": "V2DEV-018",
+      "family_id": "V2DEV-018",
+      "category": "out_of_syllabus",
+      "prompt": "Explain the role of a process scheduler in an operating system.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "OS outside syllabus."
+    }
+  ]
+}

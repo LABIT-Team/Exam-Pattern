@@ -19,6 +19,8 @@ from ai.retrieval import DEFAULT_TOP_K, MAX_TOP_K, SyllabusIndex
 
 METHOD = "A_baseline"
 MAX_OUTPUT_TOKENS = 64
+MAX_CONFIGURABLE_OUTPUT_TOKENS = 128
+MAX_EXPLICIT_OUTPUT_TOKENS = 512
 MAX_PROMPT_CHARS = 16000
 MAX_LIVE_QUESTIONS = 4
 SYSTEM_PROMPT = (
@@ -144,7 +146,8 @@ def _metadata(status, notes, result=None, response_valid=None, *, method=METHOD)
     }
 
 
-def _classify(question, prompt, allowed_ids, client_for, *, method, system_prompt, guard_signals, evidence=None):
+def _classify(question, prompt, allowed_ids, client_for, *, method, system_prompt,
+              guard_signals, evidence=None, max_output_tokens=MAX_OUTPUT_TOKENS):
     output = deepcopy(question)
     if question["review_required"] or question["segmentation_notes"] or not question["prompt"].strip():
         output["review_required"] = True
@@ -170,7 +173,7 @@ def _classify(question, prompt, allowed_ids, client_for, *, method, system_promp
     # No silent retries or substitution if model access fails. The caller
     # receives the actual exception and can decide when to retry.
     result = client_for(question).generate(
-        prompt, system_prompt=system_prompt, max_tokens=MAX_OUTPUT_TOKENS
+        prompt, system_prompt=system_prompt, max_tokens=max_output_tokens
     )
     try:
         if result.stop_reason not in ("end_turn", "stop_sequence"):
@@ -197,13 +200,24 @@ def _classify(question, prompt, allowed_ids, client_for, *, method, system_promp
     return output
 
 
+def validate_output_budget(max_output_tokens, *, allow_extended_output=False):
+    """Default legacy ceiling is 128; a separately authorized study may opt into 512."""
+    if type(allow_extended_output) is not bool:
+        raise ValueError("allow_extended_output must be boolean.")
+    ceiling = MAX_EXPLICIT_OUTPUT_TOKENS if allow_extended_output else MAX_CONFIGURABLE_OUTPUT_TOKENS
+    if type(max_output_tokens) is not int or not 1 <= max_output_tokens <= ceiling:
+        raise ValueError(f"max_output_tokens must be from one to {ceiling}.")
+
+
 def classify_exam(
     document: dict, syllabus: dict, client_for: Callable[[dict], Any],
     *, max_questions: int | None = None, method: str = METHOD,
     development_examples: dict | None = None, guard_enabled: bool = False,
-    top_k: int = DEFAULT_TOP_K
+    top_k: int = DEFAULT_TOP_K, max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    allow_extended_output: bool = False
 ) -> dict:
     """Classify draft records without modifying their text or page references."""
+    validate_output_budget(max_output_tokens, allow_extended_output=allow_extended_output)
     allowed_ids = _validate_syllabus(syllabus)
     if method not in (METHOD, METHOD_B, METHOD_C):
         raise ValueError("Unknown classification method.")
@@ -264,7 +278,8 @@ def classify_exam(
         prompts.append(prompt)
     outputs = [
         _classify(q, prompt, allowed_ids, client_for, method=method,
-                  system_prompt=system_prompt, guard_signals=flagged, evidence=evidence)
+                  system_prompt=system_prompt, guard_signals=flagged, evidence=evidence,
+                  max_output_tokens=max_output_tokens)
         for q, prompt, flagged, evidence in zip(selected, prompts, signals, evidence_records)
     ]
     if method == METHOD_C:

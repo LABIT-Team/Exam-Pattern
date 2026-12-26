@@ -1,0 +1,11 @@
+{
+  "paper_id": "SYNTH-FB-TARGET",
+  "course_id": "SYNTH-DSA",
+  "is_mock": true,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "1. Trace a binary search for a missing value in a sorted list and explain the lookup result."
+    }
+  ]
+}
