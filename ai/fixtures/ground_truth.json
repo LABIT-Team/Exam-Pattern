@@ -1,0 +1,398 @@
+{
+  "dataset_id": "synthetic-dsa-evaluation",
+  "version": "draft-1",
+  "is_mock": true,
+  "label_status": "provisional_pending_review",
+  "questions": [
+    {
+      "id": "EVAL-001",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "What is an array, and how is an element accessed using its index?",
+      "category": "straightforward",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array representation and indexed access.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-002",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Describe how an element can be inserted at the beginning of a fixed-size array.",
+      "category": "straightforward",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array insertion.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-003",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Trace linear search to locate 17 in [4, 8, 17, 21].",
+      "category": "straightforward",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Linear search.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-004",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Explain why binary search requires ordered data.",
+      "category": "straightforward",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search prerequisite.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-005",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Show the first two passes of insertion sort on [7, 2, 5, 1].",
+      "category": "straightforward",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Insertion sort.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-006",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Explain the divide-and-conquer steps of merge sort.",
+      "category": "straightforward",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Merge sort.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-007",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "State the properties of a binary search tree.",
+      "category": "straightforward",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Binary search tree structure.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-008",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "List the nodes visited during an inorder traversal of a binary tree with root 8, left child 3, right child 10.",
+      "category": "straightforward",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree traversal.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-009",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Represent edges (A,B), (B,C), and (A,C) using an adjacency list.",
+      "category": "straightforward",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph representation.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-010",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        1
+      ],
+      "prompt": "Describe breadth-first traversal of an unweighted graph.",
+      "category": "straightforward",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph traversal.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-011",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Express 5n^2 + 7n + 9 using Big-O notation.",
+      "category": "straightforward",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Asymptotic complexity.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-012",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Determine the number of iterations of two nested loops, each running n times.",
+      "category": "straightforward",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Operation-count analysis.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-013",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Discuss the performance of search in a tree. Compare relevant approaches.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Searching and trees are competing objectives, and no primary objective is specified.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-014",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Describe the efficiency of the following method.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "The referenced method is absent.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-015",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Explain ordering and lookup in a collection.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Sorting and searching are equally requested.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-016",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Draw the structure and describe its traversal.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "The underlying structure is unspecified.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-017",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Compare the algorithm with the other one.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "The algorithms are not identified.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-018",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Explain the use of a queue in exploring nodes.",
+      "category": "ambiguous",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Tree and graph traversal are both plausible; the structure is unspecified.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-019",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Given a sorted array, trace each binary-search comparison until 12 is found.",
+      "category": "multi_topic",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "The primary task is searching; arrays are context.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-020",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        2
+      ],
+      "prompt": "Use a binary search tree to insert keys 10, 4, 15 and draw the resulting tree.",
+      "category": "multi_topic",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree insertion is the primary task.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-021",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Determine the asymptotic time and space complexity of merge sort; no trace is required.",
+      "category": "multi_topic",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "The requested output is complexity analysis; sorting is context.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-022",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Show the intermediate ordering of array elements after each selection-sort pass.",
+      "category": "multi_topic",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Sorting passes are the primary task.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-023",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Use an adjacency matrix to trace breadth-first traversal from a graph vertex.",
+      "category": "multi_topic",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph traversal is the primary task.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-024",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Derive Ohm's law for a resistor and calculate current at 5 volts.",
+      "category": "out_of_syllabus",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Circuit analysis is outside the syllabus.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-025",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Explain the difference between symmetric and asymmetric encryption.",
+      "category": "out_of_syllabus",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Cryptography is outside the syllabus.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-026",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Calculate the derivative of sin(x) using the product rule.",
+      "category": "out_of_syllabus",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Calculus is outside the syllabus.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-027",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Describe the TCP three-way handshake.",
+      "category": "out_of_syllabus",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Computer networking is outside the syllabus.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-028",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "Q  01 (a)  arr ay: explain\n how index access works.",
+      "category": "poorly_formatted",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Broken word spacing still leaves an identifiable array-access objective.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-029",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "2.b) B I N A R Y   SEARCH\n trace list:  2  4  6  8;  target=6",
+      "category": "poorly_formatted",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Spacing defects retain explicit binary search.",
+      "is_mock": true
+    },
+    {
+      "id": "EVAL-030",
+      "paper_id": "SYNTH-EVAL-01",
+      "source_pages": [
+        3
+      ],
+      "prompt": "3) sort ascending\n 9,  4,  7\n using INSER-\nTION sort",
+      "category": "poorly_formatted",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Line-break defect retains insertion-sort objective.",
+      "is_mock": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "dataset_id": "synthetic-dsa-prompt-development",
+  "is_mock": true,
+  "questions": [
+    {
+      "id": "DEV-001",
+      "prompt": "Explain the effect of deleting the middle item in a contiguous array.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false
+    },
+    {
+      "id": "DEV-002",
+      "prompt": "Perform binary search for 3 among [1,3,5,7].",
+      "expected_topic_id": "T02",
+      "expected_review_required": false
+    },
+    {
+      "id": "DEV-003",
+      "prompt": "Describe how quicksort partitions a sequence.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false
+    },
+    {
+      "id": "DEV-004",
+      "prompt": "Compare preorder and postorder traversal of a binary tree.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false
+    },
+    {
+      "id": "DEV-005",
+      "prompt": "Explain what an ADC does.",
+      "expected_topic_id": null,
+      "expected_review_required": true
+    },
+    {
+      "id": "DEV-006",
+      "prompt": "Determine Big-Theta for a loop that repeatedly halves its input size.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false
+    }
+  ]
+}
