@@ -149,6 +149,58 @@ def build_broken_numbers_pdf(path: Path) -> None:
     doc.close()
 
 
+def build_cross_page_numbers_pdf(path: Path) -> None:
+    """Question numbers that repeat or skip across page boundaries."""
+    pages = [
+        [
+            "1. Define statement coverage.",
+            "2. Define branch coverage.",
+            "3. Give one limitation of line coverage.",
+        ],
+        [
+            "3. This question continues from page 1 with a repeated number.",
+            "4. Explain why coverage is not a quality guarantee.",
+        ],
+        [
+            "6. Name two differences between unit and integration tests.",
+            "7. Where does each test type usually run?",
+        ],
+    ]
+    doc = pymupdf.open()
+    for lines in pages:
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((48, 52), HEADER, fontsize=10, fontname="hebo")
+        y = 132
+        for line in lines:
+            page.insert_text((48, y), line, fontsize=11, fontname="helv")
+            y += 20
+    doc.save(path)
+    doc.close()
+
+
+def build_mixed_content_pdf(path: Path) -> None:
+    """A digital page that also embeds an image containing unreadable text."""
+    snippet = pymupdf.open()
+    image_page = snippet.new_page(width=472, height=220)
+    image_page.insert_text((12, 40), "9. Describe the image-based question.", fontsize=12)
+    image_page.insert_text(
+        (12, 70), "(a) This line exists only inside the embedded image.", fontsize=12
+    )
+    pix = image_page.get_pixmap(dpi=150, colorspace=pymupdf.csGRAY)
+    image_bytes = pix.tobytes("png")
+    snippet.close()
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((48, 52), HEADER, fontsize=10, fontname="hebo")
+    page.insert_text((48, 88), "Instructions: Answer all questions.", fontsize=10)
+    page.insert_text((48, 132), "1. Explain branch coverage in one sentence.", fontsize=11, fontname="helv")
+    page.insert_text((48, 160), "2. Name one benefit of unit testing.", fontsize=11, fontname="helv")
+    page.insert_image(pymupdf.Rect(48, 210, 520, 430), stream=image_bytes)
+    doc.save(path)
+    doc.close()
+
+
 def page_lines(number: int, lines: list[str]) -> list[str]:
     """Full expected text of one page, including header and footer."""
     result = [
@@ -186,6 +238,8 @@ def main() -> None:
     corrupt = FIXTURES / "sample_exam_corrupt.pdf"
     mixed = FIXTURES / "sample_exam_mixed.pdf"
     broken = FIXTURES / "sample_exam_broken_numbers.pdf"
+    cross_page = FIXTURES / "sample_exam_cross_page_numbers.pdf"
+    mixed_content = FIXTURES / "sample_exam_mixed_content.pdf"
     expected = FIXTURES / "sample_exam_expected.json"
 
     build_digital_pdf(digital)
@@ -195,10 +249,16 @@ def main() -> None:
     build_corrupt_pdf(corrupt)
     build_mixed_pdf(digital, scanned, mixed)
     build_broken_numbers_pdf(broken)
+    build_cross_page_numbers_pdf(cross_page)
+    build_mixed_content_pdf(mixed_content)
     build_ground_truth(expected)
 
     root = Path(__file__).resolve().parent.parent.parent
-    for path in (digital, scanned, empty, zero_pages, corrupt, mixed, broken, expected):
+    outputs = (
+        digital, scanned, empty, zero_pages, corrupt, mixed, broken,
+        cross_page, mixed_content, expected,
+    )
+    for path in outputs:
         print(f"wrote {path.relative_to(root)}")
 
 

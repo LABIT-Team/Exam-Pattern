@@ -17,7 +17,7 @@ from contract import (
     PageText,
     build_result,
 )
-from extract import extract_pages, is_digital_page
+from extract import detect_mixed_content_pages, extract_pages, is_digital_page
 from ocr import OCREngine, TesseractOCREngine, ocr_page
 from quality import assess_quality
 from status import (
@@ -56,6 +56,9 @@ def process_pdf(
         page for page in pages if not is_digital_page(page.text, min_digital_chars)
     ]
     extra_reasons: dict[int, list[str]] = {}
+    mixed_pages = detect_mixed_content_pages(data, min_digital_chars=min_digital_chars)
+    for page_number in mixed_pages:
+        extra_reasons.setdefault(page_number, []).append("mixed_content_page")
     engine = ocr_engine or TesseractOCREngine()
 
     if scanned_pages:
@@ -74,7 +77,7 @@ def process_pdf(
                     page_number=page.page_number, text=ocr_text, method=engine.name
                 )
 
-    if not scanned_pages:
+    if not scanned_pages and not mixed_pages:
         source_type = "digital"
     elif len(scanned_pages) == len(pages):
         source_type = "scanned"

@@ -97,6 +97,26 @@ def test_broken_numbering_pdf_needs_review():
     assert "duplicate_question_number" in result["pages"][0]["quality_reasons"]
 
 
+def test_cross_page_numbering_pdf_needs_review():
+    result = process_pdf(fixture_path("sample_exam_cross_page_numbers.pdf").read_bytes())
+    assert result["status"] == "needs_review"
+    assert result["pages"][0]["quality_status"] == "ok"
+    assert "cross_page_duplicate_question_number" in result["pages"][1]["quality_reasons"]
+    assert "cross_page_missing_question_number" in result["pages"][2]["quality_reasons"]
+    assert result["pages"][1]["quality_status"] == "needs_review"
+    assert result["pages"][2]["quality_status"] == "needs_review"
+
+
+def test_mixed_content_page_is_held_back_from_classification():
+    result = process_pdf(fixture_path("sample_exam_mixed_content.pdf").read_bytes())
+    assert result["status"] == "needs_review"
+    assert result["paper"]["source_type"] == "mixed"
+    assert result["summary"]["ok_pages"] == 0
+    assert result["summary"]["needs_review_pages"] == 1
+    assert "mixed_content_page" in result["pages"][0]["quality_reasons"]
+    assert [p["quality_status"] for p in result["pages"] if p["quality_status"] == "ok"] == []
+
+
 def test_corrupt_pdf_raises_validation_error():
     with pytest.raises(ValidationError) as exc:
         process_pdf(fixture_path("sample_exam_corrupt.pdf").read_bytes())

@@ -47,6 +47,37 @@ def broken_number_reasons(numbers: list[int]) -> list[str]:
     return reasons
 
 
+def cross_page_number_reasons(qualities: list[PageQuality]) -> dict[int, list[str]]:
+    """Detect numbering breaks between consecutive pages.
+
+    A question may legitimately continue onto the next page without repeating
+    its number, so a page with no numbers is flagged conservatively instead of
+    being assumed to continue the previous one. Gaps and repeats across page
+    boundaries usually mean a lost page, failed OCR, or a repeated question.
+    """
+    reasons: dict[int, list[str]] = {}
+    has_numbers = any(q.question_numbers for q in qualities)
+    previous_last: int | None = None
+
+    for quality in qualities:
+        if not quality.question_numbers:
+            if has_numbers and quality.quality_status != QUALITY_REJECTED:
+                reasons.setdefault(quality.page_number, []).append("no_question_numbers")
+            continue
+        first = quality.question_numbers[0]
+        if previous_last is not None:
+            if first <= previous_last:
+                reasons.setdefault(quality.page_number, []).append(
+                    "cross_page_duplicate_question_number"
+                )
+            elif first > previous_last + 1:
+                reasons.setdefault(quality.page_number, []).append(
+                    "cross_page_missing_question_number"
+                )
+        previous_last = quality.question_numbers[-1]
+    return reasons
+
+
 def garbled_ratio(text: str) -> float:
     """Fraction of replacement characters or stray control characters."""
     if not text:
@@ -94,9 +125,18 @@ def assess_quality(
     extra_reasons: dict[int, list[str]] | None = None,
     min_chars: int = MIN_TEXT_CHARS_PER_PAGE,
 ) -> list[PageQuality]:
-    """Run the quality gate on every page."""
+    """Run the quality gate on every page, then check numbering across pages."""
     extra = extra_reasons or {}
-    return [
+    results = [
         assess_page(page, extra.get(page.page_number), min_chars=min_chars)
         for page in pages
     ]
+    cross_reasons = cross_page_number_reasons(results)
+    for quality in results:
+        added = cross_reasons.get(quality.page_number)
+        if not added:
+            continue
+        quality.quality_reasons = list(dict.fromkeys([*quality.quality_reasons, *added]))
+        if quality.quality_status == QUALITY_OK:
+            quality.quality_status = QUALITY_NEEDS_REVIEW
+    return results
