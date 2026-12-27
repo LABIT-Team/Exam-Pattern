@@ -2,7 +2,7 @@ import pytest
 
 from common.errors import AccessDeniedError, InvalidStateError, NotFoundError, ValidationError
 from repositories.courses import create_course, get_course_by_id, list_courses
-from repositories.db import query_all, scan_all
+from repositories.db import query_all, scan_all, update_item_if_exists
 from repositories.memberships import (
     check_user_membership_and_role,
     create_membership,
@@ -103,8 +103,28 @@ class FakeTable:
         # Minimal query fake for pagination tests (returns all items; real filtering not needed here).
         return self.scan(ExclusiveStartKey=ExclusiveStartKey, **kwargs)
 
-    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues, ExpressionAttributeNames=None):
+    def _update_condition_holds(self, condition_expression, key):
+        if condition_expression is None:
+            return True
+        if condition_expression.startswith("attribute_exists(") and condition_expression.endswith(")"):
+            attr = condition_expression[len("attribute_exists("):-1]
+            if attr not in self.key_names:
+                raise NotImplementedError(f"Unsupported condition attribute: {attr}")
+            return key in self.items
+        raise NotImplementedError(f"Unsupported condition: {condition_expression}")
+
+    def update_item(
+        self,
+        Key,
+        UpdateExpression,
+        ExpressionAttributeValues,
+        ExpressionAttributeNames=None,
+        ConditionExpression=None,
+        **kwargs,
+    ):
         key = self._key(Key)
+        if not self._update_condition_holds(ConditionExpression, key):
+            raise FakeConditionalCheckFailedException()
         if key not in self.items:
             raise KeyError("Item not found")
         item = self.items[key]
@@ -165,6 +185,77 @@ def test_query_all_handles_pagination():
     items = query_all(table)
 
     assert {item["id"] for item in items} == {"Q001", "Q002", "Q003"}
+
+
+def test_update_item_if_exists_maps_conditional_failure_to_not_found():
+    table = FakeTable(["id"])
+
+    with pytest.raises(NotFoundError, match="Paper not found: P001"):
+        update_item_if_exists(
+            table,
+            key={"id": "P001"},
+            condition_expression="attribute_exists(id)",
+            missing_message="Paper not found: P001",
+            UpdateExpression="SET #status = :s",
+            ExpressionAttributeNames={"#status": "status"},
+            ExpressionAttributeValues={":s": "processed"},
+        )
+
+
+class RaceDeleteTable(FakeTable):
+    """Simulates a missing record at update time (e.g., race/delete between read and write)."""
+
+    def get_item(self, Key):
+        item = super().get_item(Key)
+        # Simulate race: item disappears after existence pre-read.
+        key = self._key(Key)
+        if key in self.items:
+            del self.items[key]
+        return item
+
+
+def test_update_paper_status_missing_record_conditional_failure_maps_to_not_found():
+    table = RaceDeleteTable(["id"])
+    table.put_item(Item={"id": "P001", "course_id": "C001", "status": "uploaded"})
+
+    with pytest.raises(NotFoundError, match="Paper not found: P001"):
+        update_paper_processing_status(table, "P001", "processed")
+
+
+def test_update_question_status_missing_record_conditional_failure_maps_to_not_found():
+    table = RaceDeleteTable(["id"])
+    table.put_item(Item={"id": "Q001", "paper_id": "P001", "prompt": "Q", "status": "draft", "topic_id": None})
+
+    with pytest.raises(NotFoundError, match="Question not found: Q001"):
+        update_question_status(table, "Q001", "published")
+
+
+def test_update_syllabus_status_missing_record_conditional_failure_maps_to_not_found():
+    table = RaceDeleteTable(["id"])
+    table.put_item(Item={"id": "S001", "course_id": "C001", "name": "S", "status": "draft"})
+
+    with pytest.raises(NotFoundError, match="Syllabus not found: S001"):
+        # local import to avoid cluttering top-level test imports
+        from repositories.syllabi import update_syllabus_status
+        update_syllabus_status(table, "S001", "approved")
+
+
+def test_update_topic_missing_record_conditional_failure_maps_to_not_found():
+    table = RaceDeleteTable(["id"])
+    table.put_item(Item={"id": "T001", "syllabus_id": "S001", "name": "Topic"})
+
+    with pytest.raises(NotFoundError, match="Topic not found: T001"):
+        from repositories.syllabus_topics import update_topic
+        update_topic(table, "T001", {"name": "Renamed"})
+
+
+def test_update_processing_job_status_missing_record_conditional_failure_maps_to_not_found():
+    table = RaceDeleteTable(["id"])
+    table.put_item(Item={"id": "J001", "paper_id": "P001", "status": "queued"})
+
+    with pytest.raises(NotFoundError, match="Processing job not found: J001"):
+        from repositories.processing_jobs import update_processing_job_status
+        update_processing_job_status(table, "J001", "running")
 
 
 # --- courses ---
@@ -462,6 +553,53 @@ def test_create_questions_invalid_container(questions_table):
         create_questions(questions_table, {"id": "Q001"})
 
 
+def test_create_questions_validation_error_does_not_partially_write(questions_table):
+    # Validation is preflighted before any writes.
+    with pytest.raises(ValidationError):
+        create_questions(
+            questions_table,
+            [
+                {"id": "Q001", "paper_id": "P001", "prompt": "Valid"},
+                {"id": "Q002", "paper_id": "P001"},  # missing prompt
+            ],
+        )
+
+    assert list(questions_table.items.keys()) == []
+
+
+def test_create_questions_duplicate_id_within_batch_is_rejected_without_partial_write(questions_table):
+    with pytest.raises(InvalidStateError):
+        create_questions(
+            questions_table,
+            [
+                {"id": "Q001", "paper_id": "P001", "prompt": "First"},
+                {"id": "Q001", "paper_id": "P001", "prompt": "Duplicate in same batch"},
+            ],
+        )
+
+    # Safety improvement: in-batch duplicate is detected before any writes.
+    assert list(questions_table.items.keys()) == []
+
+
+def test_create_questions_existing_db_duplicate_causes_partial_failure(questions_table):
+    # Demonstrates current/remaining partial-failure behavior (no DB transaction/rollback).
+    create_question(questions_table, {"id": "Q001", "paper_id": "P001", "prompt": "Already exists"})
+
+    with pytest.raises(InvalidStateError):
+        create_questions(
+            questions_table,
+            [
+                {"id": "Q002", "paper_id": "P001", "prompt": "New question"},  # written
+                {"id": "Q001", "paper_id": "P001", "prompt": "Conflicts with existing"},  # fails
+            ],
+        )
+
+    # Q002 was written before the duplicate was detected by conditional write.
+    assert ("Q002",) in questions_table.items
+    assert ("Q001",) in questions_table.items
+    assert questions_table.items[("Q001",)]["prompt"] == "Already exists"
+
+
 def test_update_ai_topic_classification(questions_table):
     create_question(questions_table, {"id": "Q001", "paper_id": "P001", "prompt": "Q"})
 
@@ -514,12 +652,14 @@ def test_list_published_questions_only_for_students(questions_table):
     )
     create_question(
         questions_table,
-        {"id": "Q002", "paper_id": "P001", "prompt": "Published Q", "status": "published", "topic_id": "T1"},
+        {"id": "Q002", "paper_id": "P001", "prompt": "Published Q", "status": "draft", "topic_id": "T1"},
     )
     create_question(
         questions_table,
-        {"id": "Q003", "paper_id": "P002", "prompt": "Other paper", "status": "published", "topic_id": "T2"},
+        {"id": "Q003", "paper_id": "P002", "prompt": "Other paper", "status": "draft", "topic_id": "T2"},
     )
+    update_question_status(questions_table, "Q002", "published")
+    update_question_status(questions_table, "Q003", "published")
 
     visible = list_published_questions_by_paper(questions_table, "P001")
 

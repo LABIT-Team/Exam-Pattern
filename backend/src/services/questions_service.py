@@ -1,6 +1,7 @@
 from repositories import questions as questions_repository
 from repositories.db import get_table
 from services.publishing import publish_question
+from services.syllabus_topics_service import get_topic_for_classification
 
 
 RESOURCE_NAME = "questions"
@@ -41,6 +42,28 @@ def set_question_topic(question_id, topic_id, table=None):
     """Update a question's AI topic classification."""
     return questions_repository.update_ai_topic_classification(
         _resolve_table(table), question_id, topic_id
+    )
+
+
+def set_question_topic_checked(
+    question_id,
+    topic_id,
+    questions_table=None,
+    topics_table=None,
+    syllabi_table=None,
+):
+    """Set a question topic only when the topic belongs to an approved syllabus.
+
+    Business rule: topics from unapproved syllabi are not valid for classification.
+    """
+    if topic_id is not None:
+        get_topic_for_classification(
+            topic_id,
+            topics_table=topics_table,
+            syllabi_table=syllabi_table,
+        )
+    return questions_repository.update_ai_topic_classification(
+        _resolve_table(questions_table), question_id, topic_id
     )
 
 

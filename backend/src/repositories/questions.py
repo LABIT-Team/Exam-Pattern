@@ -1,7 +1,7 @@
 from copy import deepcopy
 
-from common.errors import NotFoundError, ValidationError
-from repositories.db import put_item_if_absent, scan_all
+from common.errors import InvalidStateError, NotFoundError, ValidationError
+from repositories.db import put_item_if_absent, scan_all, update_item_if_exists
 
 
 REQUIRED_QUESTION_FIELDS = ("id", "paper_id", "prompt")
@@ -27,7 +27,8 @@ def _validate_question(question):
 
 def _normalize_question(question):
     item = deepcopy(question)
-    item.setdefault("status", "draft")
+    # Enforce workflow: newly created questions always start as draft.
+    item["status"] = "draft"
     item.setdefault("topic_id", None)
     return item
 
@@ -50,12 +51,42 @@ def create_question(table, question):
 
 
 def create_questions(table, questions):
-    """Create multiple extracted question records."""
+    """Create multiple extracted question records.
+
+    Safety notes (no DynamoDB transaction/rollback available here):
+    - The full batch is validated and checked for duplicate IDs within the batch
+      before any writes, preventing partial writes from validation errors or
+      in-batch duplicate IDs.
+    - If a write fails because an ID already exists in the table (or due to an
+      external/race condition), items written before the failure remain stored.
+      Callers should handle this as a partial-failure case; atomic batch creation
+      requires a confirmed DynamoDB/key/transaction design decision.
+    """
     if not isinstance(questions, list):
         raise ValidationError("Questions must be a list")
-    created = []
+
+    # Preflight: validate all items and detect duplicate IDs within the batch
+    # before performing any writes.
+    normalized_items = []
+    seen_ids = set()
     for question in questions:
-        created.append(create_question(table, question))
+        _validate_question(question)
+        item = _normalize_question(question)
+        question_id = item["id"]
+        if question_id in seen_ids:
+            raise InvalidStateError(f"Duplicate question ID in batch: {question_id}")
+        seen_ids.add(question_id)
+        normalized_items.append(item)
+
+    created = []
+    for item in normalized_items:
+        put_item_if_absent(
+            table,
+            item,
+            condition_expression="attribute_not_exists(id)",
+            duplicate_message=f"Question already exists: {item['id']}",
+        )
+        created.append(deepcopy(item))
     return created
 
 
@@ -80,8 +111,11 @@ def update_ai_topic_classification(table, question_id, topic_id):
         _require_non_empty_string(topic_id, "topic_id")
     # topic_id may be None when classification is unclassified/cleared.
     get_question_by_id(table, question_id)
-    table.update_item(
-        Key={"id": question_id},
+    update_item_if_exists(
+        table,
+        key={"id": question_id},
+        condition_expression="attribute_exists(id)",
+        missing_message=f"Question not found: {question_id}",
         UpdateExpression="SET topic_id = :topic_id",
         ExpressionAttributeValues={":topic_id": topic_id},
     )
@@ -92,8 +126,11 @@ def update_question_status(table, question_id, status):
     _require_non_empty_string(question_id, "question_id")
     _require_non_empty_string(status, "status")
     get_question_by_id(table, question_id)
-    table.update_item(
-        Key={"id": question_id},
+    update_item_if_exists(
+        table,
+        key={"id": question_id},
+        condition_expression="attribute_exists(id)",
+        missing_message=f"Question not found: {question_id}",
         UpdateExpression="SET #status = :status",
         ExpressionAttributeNames={"#status": "status"},
         ExpressionAttributeValues={":status": status},

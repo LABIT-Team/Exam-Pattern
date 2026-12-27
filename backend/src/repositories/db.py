@@ -1,6 +1,6 @@
 import os
 
-from common.errors import InvalidStateError
+from common.errors import InvalidStateError, NotFoundError
 
 
 TABLE_ENV_VARS = {
@@ -8,6 +8,9 @@ TABLE_ENV_VARS = {
     "memberships": "MEMBERSHIPS_TABLE",
     "papers": "PAPERS_TABLE",
     "questions": "QUESTIONS_TABLE",
+    "syllabi": "SYLLABI_TABLE",
+    "syllabus_topics": "SYLLABUS_TOPICS_TABLE",
+    "processing_jobs": "PROCESSING_JOBS_TABLE",
 }
 
 
@@ -86,4 +89,19 @@ def put_item_if_absent(table, item, condition_expression, duplicate_message):
     except Exception as exc:
         if _is_conditional_check_failed(exc):
             raise InvalidStateError(duplicate_message) from exc
+        raise
+
+
+def update_item_if_exists(table, *, key, condition_expression, missing_message, **kwargs):
+    """Update an item only when the existence condition passes.
+
+    Used for atomic missing-record guards on updates. Translates DynamoDB
+    conditional-check failures into NotFoundError (consistent with existing
+    update behavior for missing records).
+    """
+    try:
+        return table.update_item(Key=key, ConditionExpression=condition_expression, **kwargs)
+    except Exception as exc:
+        if _is_conditional_check_failed(exc):
+            raise NotFoundError(missing_message) from exc
         raise

@@ -10,7 +10,10 @@ from services.questions_service import (
     publish_question_persisted,
     set_question_status,
     set_question_topic,
+    set_question_topic_checked,
 )
+from services.syllabi_service import create_syllabus, update_syllabus_status
+from services.syllabus_topics_service import create_topic
 
 
 class FakeTable:
@@ -40,8 +43,19 @@ class FakeTable:
     def scan(self, **kwargs):
         return {"Items": [dict(item) for item in self.items.values()]}
 
-    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues, ExpressionAttributeNames=None):
+    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues, ExpressionAttributeNames=None, ConditionExpression=None, **kwargs):
         key = self._key(Key)
+        if ConditionExpression:
+            if ConditionExpression.startswith("attribute_exists(") and ConditionExpression.endswith(")"):
+                attr = ConditionExpression[len("attribute_exists("):-1]
+                if attr in self.key_names and key not in self.items:
+                    class ConditionalCheckFailedException(Exception):
+                        def __init__(self):
+                            self.response = {"Error": {"Code": "ConditionalCheckFailedException"}}
+
+                    raise ConditionalCheckFailedException()
+            else:
+                raise NotImplementedError(f"Unsupported condition: {ConditionExpression}")
         if key not in self.items:
             raise KeyError("Item not found")
         item = self.items[key]
@@ -70,6 +84,24 @@ def test_create_question_with_fake_table(questions_table):
     assert created["topic_id"] is None
     # confirm fake table was used (injection)
     assert questions_table.items[("Q001",)]["paper_id"] == "P001"
+
+
+def test_create_question_forces_draft_even_if_published_supplied(questions_table):
+    created = create_question(
+        {
+            "id": "Q001",
+            "paper_id": "P001",
+            "prompt": "Explain testing.",
+            "status": "published",
+            "topic_id": "T001",
+        },
+        table=questions_table,
+    )
+
+    assert created["status"] == "draft"
+    assert get_question("Q001", table=questions_table)["status"] == "draft"
+    # other supplied fields remain intact
+    assert created["topic_id"] == "T001"
 
 
 def test_create_questions_bulk_with_fake_table(questions_table):
@@ -118,13 +150,15 @@ def test_list_published_questions_for_paper_student_facing_only(questions_table)
         table=questions_table,
     )
     create_question(
-        {"id": "Q002", "paper_id": "P001", "prompt": "Published", "status": "published", "topic_id": "T1"},
+        {"id": "Q002", "paper_id": "P001", "prompt": "Published", "status": "draft", "topic_id": "T1"},
         table=questions_table,
     )
     create_question(
-        {"id": "Q003", "paper_id": "P002", "prompt": "Other paper", "status": "published", "topic_id": "T2"},
+        {"id": "Q003", "paper_id": "P002", "prompt": "Other paper", "status": "draft", "topic_id": "T2"},
         table=questions_table,
     )
+    set_question_status("Q002", "published", table=questions_table)
+    set_question_status("Q003", "published", table=questions_table)
 
     visible = list_published_questions_for_paper("P001", table=questions_table)
 
@@ -215,8 +249,13 @@ def test_publish_question_persisted_unauthorized_actor_raises_access_denied(ques
 
 def test_publish_question_persisted_non_draft_raises_invalid_state(questions_table):
     create_question(
-        {"id": "Q001", "paper_id": "P001", "prompt": "Q1", "status": "published"},
+        {"id": "Q001", "paper_id": "P001", "prompt": "Q1", "status": "draft"},
         table=questions_table,
+    )
+    publish_question_persisted(
+        "Q001",
+        {"role": "instructor"},
+        questions_table=questions_table,
     )
 
     with pytest.raises(InvalidStateError):
@@ -243,3 +282,58 @@ def test_publish_question_persisted_failed_publish_does_not_modify_stored_questi
     stored = get_question("Q001", table=questions_table)
     assert stored["status"] == "draft"
     assert stored["topic_id"] == "T1"
+
+
+def test_set_question_topic_checked_allows_approved_syllabus_topic(questions_table):
+    syllabi_table = FakeTable(["id"])
+    topics_table = FakeTable(["id"])
+    create_syllabus({"id": "S001", "course_id": "C001", "name": "Math"}, table=syllabi_table)
+    update_syllabus_status("S001", "approved", table=syllabi_table)
+    create_topic({"id": "T001", "syllabus_id": "S001", "name": "Limits"}, table=topics_table)
+    create_question({"id": "Q001", "paper_id": "P001", "prompt": "Q1"}, table=questions_table)
+
+    updated = set_question_topic_checked(
+        "Q001",
+        "T001",
+        questions_table=questions_table,
+        topics_table=topics_table,
+        syllabi_table=syllabi_table,
+    )
+
+    assert updated["topic_id"] == "T001"
+    assert get_question("Q001", table=questions_table)["topic_id"] == "T001"
+
+
+def test_set_question_topic_checked_rejects_unapproved_syllabus_topic(questions_table):
+    syllabi_table = FakeTable(["id"])
+    topics_table = FakeTable(["id"])
+    create_syllabus({"id": "S001", "course_id": "C001", "name": "Math"}, table=syllabi_table)
+    create_topic({"id": "T001", "syllabus_id": "S001", "name": "Limits"}, table=topics_table)
+    create_question({"id": "Q001", "paper_id": "P001", "prompt": "Q1"}, table=questions_table)
+
+    with pytest.raises(InvalidStateError):
+        set_question_topic_checked(
+            "Q001",
+            "T001",
+            questions_table=questions_table,
+            topics_table=topics_table,
+            syllabi_table=syllabi_table,
+        )
+
+    # Stored question must remain unchanged.
+    assert get_question("Q001", table=questions_table)["topic_id"] is None
+
+
+def test_set_question_topic_checked_rejects_missing_topic(questions_table):
+    syllabi_table = FakeTable(["id"])
+    topics_table = FakeTable(["id"])
+    create_question({"id": "Q001", "paper_id": "P001", "prompt": "Q1"}, table=questions_table)
+
+    with pytest.raises(NotFoundError):
+        set_question_topic_checked(
+            "Q001",
+            "missing",
+            questions_table=questions_table,
+            topics_table=topics_table,
+            syllabi_table=syllabi_table,
+        )

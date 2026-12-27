@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 from common.errors import NotFoundError, ValidationError
-from repositories.db import put_item_if_absent, scan_all
+from repositories.db import put_item_if_absent, scan_all, update_item_if_exists
 
 
 REQUIRED_PAPER_FIELDS = ("id", "course_id")
@@ -66,8 +66,11 @@ def update_paper_processing_status(table, paper_id, status):
     # Ensure the paper exists before reporting success.
     get_paper_by_id(table, paper_id)
 
-    table.update_item(
-        Key={"id": paper_id},
+    update_item_if_exists(
+        table,
+        key={"id": paper_id},
+        condition_expression="attribute_exists(id)",
+        missing_message=f"Paper not found: {paper_id}",
         UpdateExpression="SET #status = :status",
         ExpressionAttributeNames={"#status": "status"},
         ExpressionAttributeValues={":status": status},

@@ -36,8 +36,19 @@ class FakeTable:
     def scan(self, **kwargs):
         return {"Items": [dict(item) for item in self.items.values()]}
 
-    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues, ExpressionAttributeNames=None):
+    def update_item(self, Key, UpdateExpression, ExpressionAttributeValues, ExpressionAttributeNames=None, ConditionExpression=None, **kwargs):
         key = self._key(Key)
+        if ConditionExpression:
+            if ConditionExpression.startswith("attribute_exists(") and ConditionExpression.endswith(")"):
+                attr = ConditionExpression[len("attribute_exists("):-1]
+                if attr in self.key_names and key not in self.items:
+                    class ConditionalCheckFailedException(Exception):
+                        def __init__(self):
+                            self.response = {"Error": {"Code": "ConditionalCheckFailedException"}}
+
+                    raise ConditionalCheckFailedException()
+            else:
+                raise NotImplementedError(f"Unsupported condition: {ConditionExpression}")
         if key not in self.items:
             raise KeyError("Item not found")
         item = self.items[key]
