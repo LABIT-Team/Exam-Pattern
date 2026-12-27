@@ -1,5 +1,6 @@
 """GET /courses/{id}/analytics?year=YYYY behind an API Gateway Cognito authorizer."""
 import json
+import re
 from pathlib import Path
 
 from analytics import summarize
@@ -16,16 +17,33 @@ def _reply(status, body):
             "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"}}
 
 
+def _as_dict(value):
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise TypeError("expected an object")
+    return value
+
+
 def lambda_handler(event, context):
-    claims = ((event.get("requestContext") or {}).get("authorizer") or {}).get("claims")
-    if not claims:
-        return _reply(401, {"ok": False, "error": "Sign in required"})
-    course_id = (event.get("pathParameters") or {}).get("id")
-    year = (event.get("queryStringParameters") or {}).get("year")
-    if year is not None and not (year.isdigit() and len(year) == 4):
+    try:
+        event = _as_dict(event)
+        context_data = _as_dict(event.get("requestContext"))
+        claims = _as_dict(_as_dict(context_data.get("authorizer")).get("claims"))
+        if not claims:
+            return _reply(401, {"ok": False, "error": "Sign in required"})
+        course_id = _as_dict(event.get("pathParameters")).get("id")
+        year = _as_dict(event.get("queryStringParameters")).get("year")
+    except TypeError:
+        return _reply(400, {"ok": False, "error": "Malformed request"})
+    if year is not None and not (isinstance(year, str) and re.fullmatch(r"[0-9]{4}", year)):
         return _reply(400, {"ok": False, "error": "year must be YYYY"})
     course = load_course(course_id)
     if course is None:
         return _reply(404, {"ok": False, "error": "Course not found"})
-    result = summarize(course["questions"], course["topics"], course_id, int(year) if year else None)
+    try:
+        result = summarize(course["questions"], course["topics"], course_id,
+                           int(year) if year else None)
+    except ValueError as error:
+        return _reply(409, {"ok": False, "error": str(error)})
     return _reply(200, {"ok": True, "data": result})
