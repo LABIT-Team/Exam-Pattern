@@ -4,3 +4,11 @@ class AccessDeniedError(PermissionError):
 
 class InvalidStateError(ValueError):
     pass
+
+
+class NotFoundError(LookupError):
+    pass
+
+
+class ValidationError(ValueError):
+    pass
