@@ -43,9 +43,9 @@ python processing/scripts/run_demo.py \
 |---|---|
 | `src/contract.py` | Paper details, `PageText`, `PageQuality`, result builder |
 | `src/validate.py` | Size (10 MB), `%PDF-` magic bytes, readability, page limit (50), encryption |
-| `src/extract.py` | PyMuPDF 2 page-by-page text extraction and scan detection |
+| `src/extract.py` | PyMuPDF 2 page-by-page text extraction, scan detection, mixed-content page detection |
 | `src/ocr.py` | `TesseractOCREngine` (injectable `OCREngine` protocol for offline tests) |
-| `src/quality.py` | Quality gate: empty, low text, garbled, broken question numbers |
+| `src/quality.py` | Quality gate: empty, low text, garbled, broken within-page and cross-page question numbers |
 | `src/status.py` | Status lifecycle: `uploaded → validating → queued → extracting → ocr → quality_check → extracted / needs_review / failed` |
 | `src/upload.py` | `LocalUploadStore` with validation; `Storage` protocol for a future S3 store |
 | `src/pipeline.py` | End-to-end `process_pdf(data, paper=..., ocr_engine=...)` |
@@ -53,9 +53,30 @@ python processing/scripts/run_demo.py \
 ## Shared data contract
 
 Output matches `contracts/schemas/extraction_result.v1.schema.json` (part of
-this PR for review by Roles 2 and 4). **Only pages with
-`quality_status == "ok"` should be sent to AI topic classification.**
-`needs_review` and `rejected` pages are held back.
+this PR for review by Roles 2 and 4; see `contracts/README.md`). **Only pages
+with `quality_status == "ok"` should be sent to AI topic classification.**
+`needs_review` and `rejected` pages are held back; Role 4's handoff accepts a
+paper only when every page is `ok`. `processing/tests/test_contract.py`
+validates every fixture result against the schema and the AI adapter's
+invariants.
+
+Two guards prevent incomplete text from being marked `ok`:
+
+- **Cross-page question numbering** (`quality.py`): flags gaps, repeats, or
+  pages with no detected numbers across page boundaries
+  (`cross_page_missing_question_number`,
+  `cross_page_duplicate_question_number`, `no_question_numbers`).
+- **Mixed-content pages** (`extract.py`, `pipeline.py`): a page with a digital
+  text layer plus substantial embedded image content
+  (`image_coverage_ratio >= 0.10`) is marked `mixed_content_page` and held for
+  review, because text inside the images was not read by PyMuPDF. Such pages
+  are not OCR'd automatically; region OCR or Textract can resolve them later.
+
+## GitHub Actions
+
+`.github/workflows/tests.yml` runs the `processing` (including schema checks),
+`ai`, and `backend` pytest suites on pull requests targeting `develop` and
+`main`.
 
 ## Synthetic fixtures
 
@@ -75,7 +96,9 @@ python processing/scripts/make_sample_exam.py
 | `sample_exam_empty.pdf` | Valid PDF with one blank page (quality gate test) |
 | `sample_exam_zero_pages.pdf` | Valid PDF with zero pages (upload validation test) |
 | `sample_exam_corrupt.pdf` | PDF header with broken body (corruption test) |
-| `sample_exam_broken_numbers.pdf` | Missing + duplicated question numbers |
+| `sample_exam_broken_numbers.pdf` | Missing + duplicated question numbers within one page |
+| `sample_exam_cross_page_numbers.pdf` | Repeated + skipped question numbers across page boundaries |
+| `sample_exam_mixed_content.pdf` | Digital text plus an embedded image containing unreadable question text |
 | `sample_exam_expected.json` | Full ground-truth page text for comparison |
 
 ## Safety and AWS
