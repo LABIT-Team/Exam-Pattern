@@ -1,0 +1,21 @@
+name: Analytics tests
+on:
+  push:
+    paths: ['analytics/**', '.github/workflows/analytics-ci.yml']
+  pull_request:
+    branches: [develop, main]
+    paths: ['analytics/**', '.github/workflows/analytics-ci.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: analytics
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest

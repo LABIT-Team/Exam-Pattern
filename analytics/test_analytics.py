@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from analytics import summarize
 from label_report import label_report
@@ -57,6 +58,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(lambda_handler(event("abc"), None)["statusCode"], 400)
         body = json.loads(lambda_handler(event("2024"), None)["body"])
         self.assertEqual(body["data"]["question_total"], 2)
+
+    def test_api_malformed_events(self):
+        bad = [event(2025), dict(event(), queryStringParameters="x"),
+               dict(event(), pathParameters=[1]), None]
+        codes = [lambda_handler(e, None)["statusCode"] for e in bad]
+        self.assertEqual(codes, [400, 400, 400, 401])
+
+    def test_api_data_conflicts(self):
+        first = DATA["questions"][0]
+        for rows in ([first, dict(first, page=9)], [dict(first, topic_id="T9")]):
+            with patch("lambda_function.load_course", return_value=dict(DATA, questions=rows)):
+                reply = lambda_handler(event(), None)
+            self.assertEqual(reply["statusCode"], 409)
+            self.assertFalse(json.loads(reply["body"])["ok"])
 
 
 if __name__ == "__main__":
