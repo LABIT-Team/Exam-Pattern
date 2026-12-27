@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >-
+  Least-privilege IAM policy restricting Amazon Bedrock invocation to a single
+  team-approved foundation model or inference profile in a single AWS region.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: exam-pattern
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Lowercase project prefix used for policy naming.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment (dev, staging, or prod).
+
+  BedrockRegion:
+    Type: String
+    AllowedPattern: '^[a-z]{2}-[a-z-]+-[0-9]+$'
+    ConstraintDescription: Must be a valid AWS region identifier (e.g., us-east-1, eu-central-1).
+    Description: Approved AWS region where Bedrock model invocation is permitted.
+
+  SelectedModelArn:
+    Type: String
+    AllowedPattern: '^arn:aws[a-z-]*:bedrock:[a-z0-9-]*:([0-9]{12})?:(foundation-model|inference-profile)/[a-zA-Z0-9._:-]+$'
+    ConstraintDescription: >-
+      Must be a specific Bedrock foundation-model or inference-profile ARN
+      (wildcards are not permitted).
+    Description: >-
+      Exact approved Bedrock model or inference profile ARN. Never use `*`.
+
+Resources:
+  ExamPatternBedrockPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub '${ProjectName}-${Environment}-bedrock-invoke'
+      Description: >-
+        Allow bedrock:InvokeModel only for the single approved model in the
+        approved AWS region.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSingleApprovedBedrockModel
+            Effect: Allow
+            Action:
+              - bedrock:InvokeModel
+            Resource: !Ref SelectedModelArn
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref BedrockRegion
+
+Outputs:
+  PolicyArn:
+    Description: ARN of the restricted Bedrock invocation managed policy.
+    Value: !Ref ExamPatternBedrockPolicy
+    Export:
+      Name: !Sub '${AWS::StackName}-BedrockPolicyArn'
+
+  ApprovedModelArn:
+    Description: Single Bedrock model ARN permitted by this policy.
+    Value: !Ref SelectedModelArn
+
+  ApprovedBedrockRegion:
+    Description: AWS region permitted for Bedrock invocation.
+    Value: !Ref BedrockRegion

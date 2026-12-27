@@ -1,8 +1,48 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+.envrc
+
+# AWS credentials and local CLI config
+.aws/
+credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jwk
+*.jwks
+*.secret
+samconfig.toml
+
+# Local exam papers and private datasets (never commit private PDFs)
+*.pdf
+
+# Python
+venv/
 .venv/
 __pycache__/
 *.py[cod]
+*$py.class
+*.egg-info/
 .pytest_cache/
-.env
-.DS_Store
+.coverage
+coverage.xml
+htmlcov/
+
+# Node / frontend
 node_modules/
 dist/
+build/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

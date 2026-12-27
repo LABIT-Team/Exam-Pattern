@@ -1,0 +1,311 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >-
+  Exam-Pattern core infrastructure stack: Amazon Cognito User Pool, public OAuth/PKCE
+  App Client, application RBAC groups (Student, Tutor, Instructor, Admin), and
+  Amazon CloudWatch application log group with low-cost retention.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: Environment & Naming
+        Parameters:
+          - ProjectName
+          - Environment
+      - Label:
+          default: Amazon Cognito Configuration
+        Parameters:
+          - CallbackURL
+          - LogoutURL
+          - CreateHostedUiDomain
+          - HostedUiDomainPrefix
+          - AccessTokenValidityMinutes
+          - IdTokenValidityMinutes
+          - RefreshTokenValidityDays
+      - Label:
+          default: Amazon CloudWatch Logging
+        Parameters:
+          - LogRetentionInDays
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: exam-pattern
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Lowercase project prefix used for resource naming and tags.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment (dev, staging, or prod).
+
+  CallbackURL:
+    Type: String
+    Default: http://localhost:5173/callback
+    AllowedPattern: '^https?://.+$'
+    Description: >-
+      Allowed OAuth callback URL for the web client (exampattern-web).
+      Use HTTPS for staging and prod environments.
+
+  LogoutURL:
+    Type: String
+    Default: http://localhost:5173/logout
+    AllowedPattern: '^https?://.+$'
+    Description: >-
+      Allowed post-logout redirect URL for the web client (exampattern-web).
+      Use HTTPS for staging and prod environments.
+
+  CreateHostedUiDomain:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >-
+      Set to true to provision a Cognito Hosted UI domain prefix (required for OAuth
+      Authorization Code + PKCE redirects). Must be globally unique per region.
+
+  HostedUiDomainPrefix:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+    Description: >-
+      Globally unique Cognito domain prefix used only when CreateHostedUiDomain is true.
+
+  AccessTokenValidityMinutes:
+    Type: Number
+    Default: 60
+    MinValue: 5
+    MaxValue: 1440
+    Description: Access token lifetime in minutes (default 60).
+
+  IdTokenValidityMinutes:
+    Type: Number
+    Default: 60
+    MinValue: 5
+    MaxValue: 1440
+    Description: ID token lifetime in minutes (default 60).
+
+  RefreshTokenValidityDays:
+    Type: Number
+    Default: 30
+    MinValue: 1
+    MaxValue: 3650
+    Description: Refresh token lifetime in days (default 30).
+
+  LogRetentionInDays:
+    Type: Number
+    Default: 7
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+    Description: CloudWatch log retention in days (7 recommended for dev to minimize cost).
+
+Conditions:
+  IsProd: !Equals [!Ref Environment, prod]
+  ShouldCreateDomain: !And
+    - !Equals [!Ref CreateHostedUiDomain, 'true']
+    - !Not [!Equals [!Ref HostedUiDomainPrefix, '']]
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Amazon Cognito User Pool
+  # NOTE: Cognito Advanced Security (Threat Protection) is NOT enabled here
+  # because it incurs additional per-MAU charges outside the student Free Plan.
+  # ---------------------------------------------------------------------------
+  ExamPatternUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${ProjectName}-${Environment}-users'
+      DeletionProtection: !If [IsProd, ACTIVE, INACTIVE]
+      UsernameAttributes:
+        - email
+      UsernameConfiguration:
+        CaseSensitive: false
+      AutoVerifiedAttributes:
+        - email
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: !If [IsProd, true, false]
+      MfaConfiguration: OPTIONAL
+      EnabledMfas:
+        - SOFTWARE_TOKEN_MFA
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 7
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+      UserPoolTags:
+        Project: !Ref ProjectName
+        Environment: !Ref Environment
+        ManagedBy: CloudFormation
+        Component: Authentication
+
+  ExamPatternUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Condition: ShouldCreateDomain
+    Properties:
+      Domain: !Ref HostedUiDomainPrefix
+      UserPoolId: !Ref ExamPatternUserPool
+
+  # Public SPA client (exampattern-web): no client secret, PKCE auth code flow,
+  # SRP auth, token revocation enabled, and user existence errors prevented.
+  ExamPatternClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub '${ProjectName}-${Environment}-client'
+      UserPoolId: !Ref ExamPatternUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      SupportedIdentityProviders:
+        - COGNITO
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - email
+        - profile
+      CallbackURLs:
+        - !Ref CallbackURL
+      LogoutURLs:
+        - !Ref LogoutURL
+      AccessTokenValidity: !Ref AccessTokenValidityMinutes
+      IdTokenValidity: !Ref IdTokenValidityMinutes
+      RefreshTokenValidity: !Ref RefreshTokenValidityDays
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      EnableTokenRevocation: true
+      PreventUserExistenceErrors: ENABLED
+
+  # ---------------------------------------------------------------------------
+  # Application RBAC Groups
+  # IMPORTANT: Membership in Cognito groups only supplies JWT `cognito:groups`
+  # claims for backend authorization. It does NOT grant AWS IAM permissions.
+  # Lower Precedence value indicates higher priority when evaluating primary group.
+  # ---------------------------------------------------------------------------
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Admin
+      UserPoolId: !Ref ExamPatternUserPool
+      Precedence: 1
+      Description: Authorized platform administrators (user, course, and system management).
+
+  InstructorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Instructor
+      UserPoolId: !Ref ExamPatternUserPool
+      Precedence: 2
+      Description: Course instructors who review AI labels and publish questions.
+
+  TutorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Tutor
+      UserPoolId: !Ref ExamPatternUserPool
+      Precedence: 3
+      Description: Teaching assistants/tutors with scoped course review access (no publishing).
+
+  StudentGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Student
+      UserPoolId: !Ref ExamPatternUserPool
+      Precedence: 4
+      Description: Students with read-only access to published questions and topic analytics.
+
+  # ---------------------------------------------------------------------------
+  # Amazon CloudWatch Application Log Group
+  # Uses default AWS-managed encryption at rest to keep dev cost at $0.
+  # Attach a customer-managed KMS key for strict prod compliance if approved.
+  # ---------------------------------------------------------------------------
+  ApplicationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/${ProjectName}/${Environment}/application'
+      RetentionInDays: !Ref LogRetentionInDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Component
+          Value: Observability
+
+Outputs:
+  Environment:
+    Description: Deployed environment name.
+    Value: !Ref Environment
+
+  Region:
+    Description: AWS region where this stack is deployed.
+    Value: !Ref AWS::Region
+
+  UserPoolId:
+    Description: Cognito User Pool ID (COGNITO_USER_POOL_ID).
+    Value: !Ref ExamPatternUserPool
+    Export:
+      Name: !Sub '${AWS::StackName}-UserPoolId'
+
+  UserPoolArn:
+    Description: Cognito User Pool ARN.
+    Value: !GetAtt ExamPatternUserPool.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-UserPoolArn'
+
+  ClientId:
+    Description: Cognito public App Client ID (COGNITO_CLIENT_ID).
+    Value: !Ref ExamPatternClient
+    Export:
+      Name: !Sub '${AWS::StackName}-ClientId'
+
+  IssuerUrl:
+    Description: Cognito JWT issuer URL (COGNITO_ISSUER).
+    Value: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${ExamPatternUserPool}'
+    Export:
+      Name: !Sub '${AWS::StackName}-IssuerUrl'
+
+  JwksUrl:
+    Description: Cognito JWKS endpoint URL (COGNITO_JWKS_URL).
+    Value: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${ExamPatternUserPool}/.well-known/jwks.json'
+    Export:
+      Name: !Sub '${AWS::StackName}-JwksUrl'
+
+  HostedUiDomain:
+    Condition: ShouldCreateDomain
+    Description: Cognito Hosted UI domain URL (COGNITO_DOMAIN).
+    Value: !Sub 'https://${HostedUiDomainPrefix}.auth.${AWS::Region}.amazoncognito.com'
+
+  ApplicationLogGroup:
+    Description: CloudWatch application log group name (CLOUDWATCH_LOG_GROUP).
+    Value: !Ref ApplicationLogGroup
+    Export:
+      Name: !Sub '${AWS::StackName}-ApplicationLogGroup'
+
+  ApplicationLogGroupArn:
+    Description: CloudWatch application log group ARN.
+    Value: !GetAtt ApplicationLogGroup.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-ApplicationLogGroupArn'
