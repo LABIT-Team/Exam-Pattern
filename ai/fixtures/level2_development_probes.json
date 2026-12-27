@@ -1,0 +1,24 @@
+{
+  "schema_version":"level2-dev-probes-v1",
+  "is_mock":true,
+  "label_status":"provisional_pending_review",
+  "purpose":"Authored development-only paraphrase and boundary diagnostics; not a blind test.",
+  "questions":[
+    {"id":"L2DEV-001","expected_topic_id":"T01","prompt":"A record buffer occupies one block of equal-width slots. Describe how to calculate the address of entry j from the base address and slot width."},
+    {"id":"L2DEV-002","expected_topic_id":"T01","prompt":"An in-memory sequence has a reserved vacant place at its end. To insert a receipt at a known position without new allocation, describe which existing receipts move."},
+    {"id":"L2DEV-003","expected_topic_id":"T02","prompt":"Employee badges are stored in an unordered register. Explain a procedure that inspects badges one at a time until a chosen badge appears or every badge has been inspected."},
+    {"id":"L2DEV-004","expected_topic_id":"T02","prompt":"In an alphabetically ordered dictionary of terms, inspect the center term and explain how the irrelevant half is discarded until the requested term is located or proved absent."},
+    {"id":"L2DEV-005","expected_topic_id":"T03","prompt":"Repeatedly choose the smallest unprocessed payment amount and exchange it with the earliest unprocessed payment. Demonstrate two rounds of this ordering procedure."},
+    {"id":"L2DEV-006","expected_topic_id":"T03","prompt":"Combine two increasing sequences into one increasing sequence by selecting the smaller front item repeatedly. Demonstrate the procedure on [3,8] and [2,6,9]."},
+    {"id":"L2DEV-007","expected_topic_id":"T04","prompt":"A rooted hierarchy permits at most two immediate child entries per parent. Identify terminal entries and report the longest root-to-terminal branch in the given hierarchy."},
+    {"id":"L2DEV-008","expected_topic_id":"T04","prompt":"Visit each parent before its left and right substructures. Give the sequence of visits for a hierarchy rooted at P with children L and R, where L has child J."},
+    {"id":"L2DEV-009","expected_topic_id":"T05","prompt":"For transport links M-N, N-P and P-M, create a table listing every stop alongside all directly connected stops."},
+    {"id":"L2DEV-010","expected_topic_id":"T05","prompt":"In a router network, explore all devices directly connected to the starting device before moving to devices two links away. Describe the visit procedure."},
+    {"id":"L2DEV-011","expected_topic_id":"T06","prompt":"A computation performs a fixed amount of work on every pair of distinct input entries. Explain the asymptotic growth of total work as the input becomes large."},
+    {"id":"L2DEV-012","expected_topic_id":"T06","prompt":"An ordering procedure keeps two extra scratch sequences, each as long as the input. Report how auxiliary memory grows with input length without tracing the ordering operation."},
+    {"id":"L2DEV-013","expected_topic_id":null,"prompt":"For the data collection shown in the missing attachment, compare the named procedures without any additional context."},
+    {"id":"L2DEV-014","expected_topic_id":null,"prompt":"Give equal-length explanations of finding an entry in an unordered list and reorganizing that list in ascending order; both are required for full credit."},
+    {"id":"L2DEV-015","expected_topic_id":null,"prompt":"Describe how a transistor amplifier changes the amplitude of an alternating voltage."},
+    {"id":"L2DEV-016","expected_topic_id":null,"prompt":"Explain how public-key certificates establish the identity of a server."}
+  ]
+}

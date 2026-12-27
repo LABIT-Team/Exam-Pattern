@@ -1,0 +1,227 @@
+{
+  "schema_version": "veritas-benchmark-2.0",
+  "split": "calibration",
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "is_mock": true,
+  "label_status": "provisional_pending_review",
+  "source": "original_synthetic_items",
+  "questions": [
+    {
+      "id": "V2CAL-001",
+      "family_id": "V2CAL-001",
+      "category": "straightforward",
+      "prompt": "A fixed capacity record table has one unused slot at its end. Describe the physical shifts required to place a record at position zero.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array insertion."
+    },
+    {
+      "id": "V2CAL-002",
+      "family_id": "V2CAL-002",
+      "category": "straightforward",
+      "prompt": "Explain why accessing position k in a contiguous table does not require visiting the previous k entries.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Indexed array access."
+    },
+    {
+      "id": "V2CAL-003",
+      "family_id": "V2CAL-003",
+      "category": "poorly_formatted",
+      "prompt": "Q: ARR AY\nState which storage cells are changed when the final element is removed from an occupied array.",
+      "expected_topic_id": "T01",
+      "expected_review_required": false,
+      "label_rationale": "Array deletion despite split text."
+    },
+    {
+      "id": "V2CAL-004",
+      "family_id": "V2CAL-004",
+      "category": "straightforward",
+      "prompt": "A sorted list has 15 items. Name the comparison location used at the beginning of a binary lookup, then explain which half is retained when the key is larger.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Binary search procedure."
+    },
+    {
+      "id": "V2CAL-005",
+      "family_id": "V2CAL-005",
+      "category": "multi_topic",
+      "prompt": "The student has an unordered set of scores stored in an array. Trace the comparisons made by sequential search for a score that appears twice, stopping at the first match.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Searching objective, not array properties."
+    },
+    {
+      "id": "V2CAL-006",
+      "family_id": "V2CAL-006",
+      "category": "poorly_formatted",
+      "prompt": "L I N E A R SEARCH:\narray 11  4  9  6; key  9. State the values checked in order.",
+      "expected_topic_id": "T02",
+      "expected_review_required": false,
+      "label_rationale": "Linear search trace."
+    },
+    {
+      "id": "V2CAL-007",
+      "family_id": "V2CAL-007",
+      "category": "straightforward",
+      "prompt": "Demonstrate the partition step of quicksort when the last item is chosen as pivot, for [4, 9, 2, 6].",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Quicksort partition."
+    },
+    {
+      "id": "V2CAL-008",
+      "family_id": "V2CAL-008",
+      "category": "straightforward",
+      "prompt": "Two increasing runs [1, 6, 8] and [3, 5] must be merged. List the selections made to produce the resulting increasing run.",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Merge-sort merge operation."
+    },
+    {
+      "id": "V2CAL-009",
+      "family_id": "V2CAL-009",
+      "category": "poorly_formatted",
+      "prompt": "SELEC-\nTION SORT: show the next minimum-to-front swap in [6,3,1,5].",
+      "expected_topic_id": "T03",
+      "expected_review_required": false,
+      "label_rationale": "Selection sort."
+    },
+    {
+      "id": "V2CAL-010",
+      "family_id": "V2CAL-010",
+      "category": "straightforward",
+      "prompt": "A binary search tree contains 12 with children 5 and 20. Illustrate the actions needed to remove key 5 while preserving the tree property.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "BST deletion."
+    },
+    {
+      "id": "V2CAL-011",
+      "family_id": "V2CAL-011",
+      "category": "multi_topic",
+      "prompt": "A binary search tree has root 9 and left child 7. Explain how the BST ordering property determines the child's placement and draw that branch.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Primary objective is BST structural traversal."
+    },
+    {
+      "id": "V2CAL-012",
+      "family_id": "V2CAL-012",
+      "category": "poorly_formatted",
+      "prompt": "Given root R with left child A and right child B, write P O S T O R D E R visit sequence.",
+      "expected_topic_id": "T04",
+      "expected_review_required": false,
+      "label_rationale": "Tree traversal."
+    },
+    {
+      "id": "V2CAL-013",
+      "family_id": "V2CAL-013",
+      "category": "straightforward",
+      "prompt": "Construct a neighbor-list representation of a directed network with arcs X to Y, X to Z, and Z to Y.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph representation."
+    },
+    {
+      "id": "V2CAL-014",
+      "family_id": "V2CAL-014",
+      "category": "multi_topic",
+      "prompt": "A breadth-first walk uses a queue. For the undirected edges P-Q, P-R, Q-S, give the vertex visit order starting at P, choosing alphabetical neighbors.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph traversal."
+    },
+    {
+      "id": "V2CAL-015",
+      "family_id": "V2CAL-015",
+      "category": "poorly_formatted",
+      "prompt": "D F S on a graph: explain\nwhy a visited marker is needed when a cycle exists.",
+      "expected_topic_id": "T05",
+      "expected_review_required": false,
+      "label_rationale": "Graph DFS."
+    },
+    {
+      "id": "V2CAL-016",
+      "family_id": "V2CAL-016",
+      "category": "straightforward",
+      "prompt": "Determine the growth class of a loop whose index is multiplied by three until it exceeds n.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Time complexity."
+    },
+    {
+      "id": "V2CAL-017",
+      "family_id": "V2CAL-017",
+      "category": "multi_topic",
+      "prompt": "For an array-processing procedure that uses a second buffer of n cells, report the order of its auxiliary space; do not explain array indexing.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Space complexity."
+    },
+    {
+      "id": "V2CAL-018",
+      "family_id": "V2CAL-018",
+      "category": "poorly_formatted",
+      "prompt": "Give asymp-\ntotic order of 2n^3 + 10n + 4 as n grows.",
+      "expected_topic_id": "T06",
+      "expected_review_required": false,
+      "label_rationale": "Asymptotic notation."
+    },
+    {
+      "id": "V2CAL-019",
+      "family_id": "V2CAL-019",
+      "category": "ambiguous",
+      "prompt": "Compare two different traversals of the given node diagram. The diagram and traversal names are not supplied.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Tree or graph traversal cannot be resolved."
+    },
+    {
+      "id": "V2CAL-020",
+      "family_id": "V2CAL-020",
+      "category": "ambiguous",
+      "prompt": "Explain how to sort a list and how to locate its maximum by scanning, with equal marks for each operation.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Two equally assessed topics."
+    },
+    {
+      "id": "V2CAL-021",
+      "family_id": "V2CAL-021",
+      "category": "ambiguous",
+      "prompt": "The table below is missing. Describe the requested operation on it.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Insufficient context."
+    },
+    {
+      "id": "V2CAL-022",
+      "family_id": "V2CAL-022",
+      "category": "out_of_syllabus",
+      "prompt": "Describe a hash function and how separate chaining resolves a collision in a hash table.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Hashing not in six-topic syllabus."
+    },
+    {
+      "id": "V2CAL-023",
+      "family_id": "V2CAL-023",
+      "category": "out_of_syllabus",
+      "prompt": "Calculate the determinant of a two-by-two matrix with entries 1, 3, 2 and 5.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Linear algebra outside syllabus."
+    },
+    {
+      "id": "V2CAL-024",
+      "family_id": "V2CAL-024",
+      "category": "out_of_syllabus",
+      "prompt": "Explain how a compiler performs register allocation.",
+      "expected_topic_id": null,
+      "expected_review_required": true,
+      "label_rationale": "Compiler topic outside syllabus."
+    }
+  ]
+}

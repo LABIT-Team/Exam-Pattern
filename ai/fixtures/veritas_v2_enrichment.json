@@ -1,0 +1,131 @@
+{
+  "schema_version": "enrichment-v1",
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "syllabus_sha256": "2bd8ea0c028eaf2c0edf6a06131ac5ad5ce7eb7964eafd70059c1c9def1611b4",
+  "enrichment_version": "synthetic-dsa-development-v1",
+  "is_mock": true,
+  "review_status": "provisional_supplementary",
+  "source": "manual development-stage terminology; not approved syllabus evidence",
+  "topics": [
+    {
+      "topic_id": "T01",
+      "terms": [
+        "contiguous storage",
+        "consecutive locations",
+        "indexed position",
+        "random access",
+        "fixed capacity",
+        "shift elements",
+        "insertion deletion",
+        "array boundaries"
+      ],
+      "objectives": [
+        "Describe storage, indexing and addressing",
+        "Explain insertion, deletion and movement of existing elements"
+      ],
+      "distinction": "Array operations focus on storing or moving elements, rather than finding a key or ordering the sequence."
+    },
+    {
+      "topic_id": "T02",
+      "terms": [
+        "lookup",
+        "key match",
+        "sequential scan",
+        "unsorted list",
+        "midpoint",
+        "halving range",
+        "discard half",
+        "ordered catalogue",
+        "not found"
+      ],
+      "objectives": [
+        "Trace comparisons and choose the next search interval",
+        "Explain search success and unsuccessful termination"
+      ],
+      "distinction": "Searching focuses on finding or locating a key; sorting is a separate procedure and complexity concerns growth."
+    },
+    {
+      "topic_id": "T03",
+      "terms": [
+        "bubble sort",
+        "adjacent swaps",
+        "selection sort",
+        "minimum swap",
+        "insertion sort",
+        "ordered prefix",
+        "merge runs",
+        "quicksort pivot",
+        "stable ordering"
+      ],
+      "objectives": [
+        "Demonstrate sorting passes, swaps and partitions",
+        "Explain how a sorting procedure orders values"
+      ],
+      "distinction": "Sorting changes the order of items, rather than merely shifting storage at a given index or analyzing growth."
+    },
+    {
+      "topic_id": "T04",
+      "terms": [
+        "binary hierarchy",
+        "root child",
+        "leaf node",
+        "depth height",
+        "BST",
+        "left right branch",
+        "preorder",
+        "postorder",
+        "inorder",
+        "level order"
+      ],
+      "objectives": [
+        "Identify tree structure, leaves, height and depth",
+        "Trace tree visits and illustrate binary search tree operations"
+      ],
+      "distinction": "Tree structure and tree-specific traversal are primary; general graph traversal and complexity analysis are different objectives."
+    },
+    {
+      "topic_id": "T05",
+      "terms": [
+        "network vertices",
+        "links",
+        "edge indicators",
+        "neighbor list",
+        "adjacency matrix",
+        "adjacency list",
+        "BFS",
+        "DFS",
+        "visited vertices",
+        "backtrack",
+        "cycles"
+      ],
+      "objectives": [
+        "Construct graph network representations",
+        "Trace breadth-first and depth-first visits across graph edges"
+      ],
+      "distinction": "Graph representations and traversal assess vertices and edges, not array storage or rooted tree properties."
+    },
+    {
+      "topic_id": "T06",
+      "terms": [
+        "order of growth",
+        "asymptotic growth",
+        "Big-O",
+        "Big Theta",
+        "operation count",
+        "iteration count",
+        "comparison count",
+        "runtime",
+        "auxiliary space",
+        "input size",
+        "logarithmic",
+        "constant time"
+      ],
+      "objectives": [
+        "Determine asymptotic time or space growth",
+        "Derive operation counts and compare growth functions"
+      ],
+      "distinction": "Complexity concerns the growth of resource usage, even when a particular algorithm or data structure is the context."
+    }
+  ]
+}

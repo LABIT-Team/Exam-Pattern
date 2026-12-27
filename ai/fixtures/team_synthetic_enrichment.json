@@ -1,0 +1,118 @@
+{
+  "schema_version": "enrichment-v1",
+  "course_id": "SYNTH-SYN101",
+  "syllabus_version": "integration-test-only-1",
+  "syllabus_sha256": "c57b6e556981ca8523c82edf2828ff7283df4d3623977086405d2e272223cf37",
+  "enrichment_version": "synthetic-team-syllabus-integration-v1",
+  "is_mock": true,
+  "review_status": "provisional_supplementary",
+  "source": "Integration-only manual terminology based on synthetic team syllabus; no evaluation labels.",
+  "topics": [
+    {
+      "topic_id": "I01",
+      "terms": [
+        "code coverage",
+        "executed statements",
+        "decision outcomes",
+        "test adequacy",
+        "control flow paths"
+      ],
+      "objectives": [
+        "Explain test coverage and quality limitations",
+        "Reason about independent branches and execution paths"
+      ],
+      "distinction": "Coverage measures which paths or statements execute, rather than the scope of tests between components."
+    },
+    {
+      "topic_id": "I02",
+      "terms": [
+        "component tests",
+        "interface tests",
+        "test stages",
+        "continuous integration",
+        "module interactions"
+      ],
+      "objectives": [
+        "Distinguish testing individual units from testing combined modules",
+        "Locate testing techniques in a build pipeline"
+      ],
+      "distinction": "Unit and integration testing focus on test scope and component interfaces, not coverage percentages."
+    },
+    {
+      "topic_id": "I03",
+      "terms": [
+        "hashing",
+        "collision resolution",
+        "bucket chains",
+        "probing",
+        "load factor"
+      ],
+      "objectives": [
+        "Explain collision handling in hash tables",
+        "Reason about lookup efficiency as a hash table fills"
+      ],
+      "distinction": "Hash tables use hash-based lookup rather than database indexing or sorting passes."
+    },
+    {
+      "topic_id": "I04",
+      "terms": [
+        "execution trace",
+        "iteration",
+        "loop variables",
+        "accumulator",
+        "program output"
+      ],
+      "objectives": [
+        "Trace control flow and update variable values",
+        "Determine program output by following a loop"
+      ],
+      "distinction": "Program tracing follows statements and variable updates; recursion is about recursive calls."
+    },
+    {
+      "topic_id": "I05",
+      "terms": [
+        "self call",
+        "base case",
+        "recursive call",
+        "call stack",
+        "recursive decomposition"
+      ],
+      "objectives": [
+        "Describe recursion and its costs or advantages",
+        "Explain how recursive functions terminate"
+      ],
+      "distinction": "Recursion focuses on recursive function calls rather than iterating a loop or sorting data."
+    },
+    {
+      "topic_id": "I06",
+      "terms": [
+        "insertion sort",
+        "ordered prefix",
+        "sorting pass",
+        "shift elements",
+        "element order"
+      ],
+      "objectives": [
+        "Trace ordering operations through a sorting pass",
+        "Explain insertion sort"
+      ],
+      "distinction": "Sorting changes element order, not the lookup structures used in hash tables or databases."
+    },
+    {
+      "topic_id": "I07",
+      "terms": [
+        "database index",
+        "index maintenance",
+        "query performance",
+        "read performance",
+        "write overhead",
+        "multi column index"
+      ],
+      "objectives": [
+        "Explain database read and write tradeoffs from indexes",
+        "Distinguish single-column and composite indexes"
+      ],
+      "distinction": "Database indexing concerns query access and maintenance cost, rather than array indexing or hash collision handling."
+    }
+  ]
+}

@@ -1,168 +1,200 @@
-# ExamPattern AI (Team LABIT)
+# ExamPattern AI
 
-ExamPattern AI shows students which syllabus topics appeared in past exams, how often, and where.
-**It does not predict future exam questions.**
+**Team LABIT | AI-Powered Historical Examination Analysis**
 
-Flow: course → syllabus → uploaded paper → extracted questions → AI topic labels → instructor review → publish → student analytics
+## 1. Overview
 
-## 1. Repositories
+ExamPattern AI helps students and instructors understand how previously assessed questions relate to approved course syllabi. It organizes historical examination papers, identifies syllabus topics, and presents their frequency, coverage, and distribution across examination years.
 
-| Repo | Contents |
+The system summarizes historical patterns. It does not predict future examination questions.
+
+## 2. System workflow
+
+```mermaid
+flowchart TD
+    A[Course and approved syllabus] --> B[Examination paper upload]
+    B --> C[PDF text extraction]
+    C --> D[Question segmentation and AI classification]
+    D --> E[Draft questions and review flags]
+    E --> F[Instructor review and approval]
+    F --> G[Publication]
+    G --> H[Student analytics dashboard]
+```
+
+## 3. Repositories
+
+| Repository | Responsibility |
 |---|---|
-| `Exam-Pattern` (this repo) | Backend, AI, infrastructure, contracts, docs |
-| `exampattern-web` | React frontend |
+| [Exam-Pattern](https://github.com/LABIT-Team/Exam-Pattern) | Backend, AI engineering, document processing, analytics, infrastructure, and shared contracts |
+| [exampattern-web](https://github.com/LABIT-Team/exampattern-web) | React-based instructor and student interfaces |
 
-The two repos communicate only through the API described in `contracts/`.
+The frontend and backend communicate through the shared API contracts maintained in [contracts/](contracts/).
 
-## 2. Roles
+## 4. Project modules
 
-| Role | Job | Folder |
+| Role | Module | Responsibility |
 |---|---|---|
-| 1 | Cloud and security | `infra/` |
-| 2 | Backend and data | `backend/`, `contracts/` |
-| 3 | PDF processing | `processing/` |
-| 4 | AI engineering | `ai/` |
-| 5 | Instructor frontend | web: `src/instructor/`, `src/shared/` |
-| 6 | Analytics and student dashboard | `analytics/`, web: `src/student/` |
+| 1 | `infra/` | Cloud infrastructure, deployment, security, and access management |
+| 2 | `backend/`, `contracts/` | Application services, data management, and API contracts |
+| 3 | `processing/` | Examination document processing and text extraction |
+| 4 | `ai/` | Question segmentation, syllabus-based classification, structured output, and evaluation |
+| 5 | Web: `src/instructor/`, `src/shared/` | Instructor interface, draft review, and publication workflows |
+| 6 | `analytics/`, Web: `src/student/` | Historical topic statistics and student analytics |
 
-## 3. Install first
+## 5. Technology stack
+
+- **Backend and AI:** Python, Amazon Bedrock, Boto3, and AWS Lambda.
+- **Frontend:** React and Vite.
+- **Development and testing:** Git, GitHub, Pytest, and npm.
+- **Integration:** Versioned API contracts and structured JSON.
+
+## 6. Repository structure
+
+```text
+Exam-Pattern/
+|-- README.md
+|-- .gitignore
+|-- .env.example
+|-- ai/
+|-- analytics/
+|-- backend/
+|   |-- requirements.txt
+|   |-- pytest.ini
+|   |-- src/
+|   |   |-- handlers/
+|   |   |-- services/
+|   |   |-- repositories/
+|   |   `-- common/
+|   |-- scripts/
+|   `-- tests/
+|-- contracts/
+|   |-- schemas/
+|   `-- mocks/questions.json
+|-- docs/
+|-- infra/
+`-- processing/
+```
+
+## 7. Local development
+
+### Prerequisites
 
 - Git
 - Python 3.11 or newer
-- Node.js (current LTS) and npm
-- AWS CLI (only when you start working with AWS)
+- Node.js (LTS) and npm for frontend development
+- AWS CLI for live cloud integration
 
-Check them:
-
-```bash
-git --version
-python --version
-node --version
-npm --version
-```
-
-On macOS or Linux the command may be `python3`.
-
-## 4. Folder structure
-
-```
-Exam-Pattern/
-├── README.md
-├── .gitignore
-├── .env.example
-├── docs/
-├── contracts/
-│   ├── schemas/
-│   └── mocks/questions.json
-├── infra/
-├── backend/
-│   ├── requirements.txt
-│   ├── pytest.ini
-│   ├── src/
-│   │   ├── handlers/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   └── common/
-│   ├── scripts/
-│   └── tests/
-├── processing/
-├── ai/
-└── analytics/
-```
-
-## 5. Set up the backend
+### Clone the backend repository
 
 ```bash
 git clone https://github.com/LABIT-Team/Exam-Pattern.git
-cd Exam-Pattern/backend
+cd Exam-Pattern
+```
+
+### Backend
+
+From the repository root:
+
+```bash
+cd backend
 python -m venv .venv
 ```
 
 Activate the environment:
 
-```bash
-source .venv/bin/activate      # macOS / Linux
-.venv\Scripts\activate         # Windows
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
-Install and test:
+For macOS or Linux:
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
+```
+
+Install dependencies and run the backend tests:
+
+```bash
+python -m pip install -r requirements.txt
 python -m pytest
 ```
 
-The starter includes publishing tests that use fake data, so they need no AWS account.
+The existing publishing tests use mock data and can run locally. If PowerShell blocks virtual-environment activation, use `.\.venv\Scripts\python.exe` from the backend directory to run Python.
 
-## 6. Set up the frontend
+### AI engineering
+
+From the repository root, create or select a Python virtual environment and install the AI development dependencies:
 
 ```bash
-git clone <URL of exampattern-web>
+python -m pip install -r ai/requirements-dev.txt
+```
+
+The AI module uses Amazon Bedrock for syllabus-based classification. Refer to [ai/README.md](ai/README.md) for module-specific instructions as implementation progresses.
+
+### Frontend
+
+In a separate directory:
+
+```bash
+git clone https://github.com/LABIT-Team/exampattern-web.git
 cd exampattern-web
 npm install
 npm run dev
 ```
 
-Open the address shown in the terminal. The starter shows the default React page.
-Before a pull request, check that `npm run build` works.
+Open the local development address displayed in the terminal. Verify the production build before submitting frontend changes:
 
-## 7. Settings
+```bash
+npm run build
+```
 
-Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+## 8. Configuration and security
 
-| Repo | Variable |
+Copy `.env.example` to a local `.env` file and configure the environment-specific values required by the relevant module.
+
+| Repository | Environment variables |
 |---|---|
 | Exam-Pattern | `COURSES_TABLE`, `MEMBERSHIPS_TABLE`, `PAPERS_TABLE`, `QUESTIONS_TABLE`, `PAPERS_BUCKET` |
 | exampattern-web | `VITE_API_URL` |
 
-Anything starting with `VITE_` is visible in the browser, so never put secrets there.
+- Authenticate using individual AWS credentials protected by MFA.
+- Verify service availability and permissions before connecting to Bedrock, document processing services, or other cloud resources.
+- Monitor cloud resource usage and retain the approved account configuration. Do not change account plans or create or join AWS Organizations.
+- Keep credentials, tokens, passwords, and local environment files out of version control. Client-side `VITE_` variables must not contain secrets.
 
-## 8. AWS rules
+## 9. Data integrity and publication
 
-- Turn on MFA and use your own credentials
-- Stay on the AWS Free Plan and check credits daily
-- Do not create or join AWS Organizations
-- Confirm Bedrock and Textract access before writing code that needs them
-- Never commit keys, tokens or passwords
+- AI-generated classifications remain in draft status until an instructor approves them.
+- Labels must come from the approved syllabus. Unresolved classifications are marked as unclassified.
+- Student-facing analytics include only published questions.
+- Examination materials must be authorized for use. Private PDFs must not be committed to the repository.
+- Changes to shared contracts require a reviewed pull request.
 
-## 9. Daily Git workflow
+## 10. Contribution workflow
+
+Create feature branches from the latest `main` branch:
 
 ```bash
 git switch main
-git pull
+git pull --ff-only
 git switch -c feature/member-N-yourname
-# work and test
+```
+
+Commit and push the relevant changes after testing:
+
+```bash
 git status
-git add <files>
+git add <changed-files>
 git commit -m "Describe the change"
 git push -u origin feature/member-N-yourname
 ```
 
-Then open a pull request. Another member reviews it before merging.
-If your branch already exists, use `git switch` without `-c`, then `git merge main`.
+Open a pull request for peer review before merging. For an existing feature branch, fetch the latest changes and integrate updates from `origin/main` into that branch.
 
-Each pull request includes run steps, test results, sample input and output, and known limits.
+Each pull request should include the implementation summary, execution instructions, test results, relevant sample inputs and outputs, and known limitations.
 
-## 10. Project rules
+## 11. Implementation status
 
-- Students only see published questions
-- AI results stay draft until an instructor approves them
-- Topics come only from the approved syllabus, otherwise "unclassified"
-- Use only authorized exam papers and never commit private PDFs
-- Change `contracts/` only through a reviewed pull request
+The repository structure, shared mock data, backend error and response helpers, access checks, publication logic, and associated tests are established. AI development dependencies are defined in the AI module.
 
-## 11. Current status
-
-Ready: folder structure, error and response helpers, access check, publish logic and its tests.
-
-Still to build: database code, login, AWS deployment, PDF processing, AI classification, analytics and screens.
-
-## 12. Common problems
-
-| Problem | Fix |
-|---|---|
-| `ModuleNotFoundError` in tests | Run `python -m pytest` from inside `backend/` |
-| `pytest` not found | Activate `.venv` and install the requirements |
-| PowerShell blocks activation | Use Command Prompt, or ask a teammate before changing the policy |
-| `NotImplementedError` | That database function is not written yet (Role 2) |
-| Cannot clone or push | Check your GitHub login and team access |
+The full backend, authentication, PDF processing, AI classification, cloud deployment, analytics, and frontend integration are still under development. Module-specific documentation will record verified functionality, test results, and limitations as implementation progresses.

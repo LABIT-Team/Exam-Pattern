@@ -1,0 +1,26 @@
+{
+  "is_mock": true,
+  "purpose": "Scripted responses for local pipeline verification; not model predictions or evaluation evidence.",
+  "cases": [
+    {
+      "id": "SYNTH-PAPER-01-Q1.a",
+      "prompt": "Consider an array of integers.\nExplain indexed access.",
+      "response": "{\"topic_id\":\"T01\"}"
+    },
+    {
+      "id": "SYNTH-PAPER-01-Q1.b",
+      "prompt": "Consider an array of integers.\nDescribe inserting an element.",
+      "response": "{\"topic_id\":\"T01\"}"
+    },
+    {
+      "id": "SYNTH-PAPER-01-Q2",
+      "prompt": "Explain why merge sort divides a list before combining it.",
+      "response": "{\"topic_id\":\"T03\"}"
+    },
+    {
+      "id": "SYNTH-PAPER-01-Q3",
+      "prompt": "Consider a graph. Describe breadth-first traversal.",
+      "response": "{\"topic_id\":\"T05\"}"
+    }
+  ]
+}
