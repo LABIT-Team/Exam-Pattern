@@ -1,0 +1,15 @@
+{
+  "paper_id": "SYNTH-PAPER-01",
+  "course_id": "SYNTH-DSA",
+  "is_mock": true,
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "1. Consider an array of integers.\n(a) Explain indexed access.\n(b) Describe inserting an element."
+    },
+    {
+      "page_number": 2,
+      "text": "2. Explain why merge sort divides a list before combining it.\n3. Consider a graph. Describe breadth-first traversal."
+    }
+  ]
+}

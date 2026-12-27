@@ -1,0 +1,93 @@
+{
+ "course_id": "C1",
+ "topics": [
+  {
+   "id": "T1",
+   "label": "Arrays"
+  },
+  {
+   "id": "T2",
+   "label": "Queues"
+  },
+  {
+   "id": "T3",
+   "label": "Trees"
+  },
+  {
+   "id": "T4",
+   "label": "Graphs"
+  }
+ ],
+ "questions": [
+  {
+   "course_id": "C1",
+   "paper_id": "P23",
+   "year": 2023,
+   "question_id": "P23-Q1",
+   "page": 1,
+   "topic_id": "T1",
+   "ai_topic_id": "T1",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P24",
+   "year": 2024,
+   "question_id": "P24-Q1",
+   "page": 1,
+   "topic_id": "T2",
+   "ai_topic_id": "T1",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P24",
+   "year": 2024,
+   "question_id": "P24-Q2",
+   "page": 2,
+   "topic_id": "T2",
+   "ai_topic_id": "T2",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P25",
+   "year": 2025,
+   "question_id": "P25-Q1",
+   "page": 1,
+   "topic_id": "T2",
+   "ai_topic_id": "T2",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P25",
+   "year": 2025,
+   "question_id": "P25-Q2",
+   "page": 2,
+   "topic_id": "T3",
+   "ai_topic_id": "T3",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P25",
+   "year": 2025,
+   "question_id": "P25-Q3",
+   "page": 3,
+   "topic_id": null,
+   "ai_topic_id": "T4",
+   "review_status": "published"
+  },
+  {
+   "course_id": "C1",
+   "paper_id": "P25",
+   "year": 2025,
+   "question_id": "P25-Q4",
+   "page": 4,
+   "topic_id": "T4",
+   "ai_topic_id": "T4",
+   "review_status": "draft"
+  }
+ ]
+}

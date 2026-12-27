@@ -1,0 +1,37 @@
+{
+  "course_id": "SYNTH-DSA",
+  "version": "draft-1",
+  "is_mock": true,
+  "topics": [
+    {
+      "topic_id": "T01",
+      "name": "Arrays",
+      "description": "Indexing, traversal, storage, access, insertion and deletion in arrays."
+    },
+    {
+      "topic_id": "T02",
+      "name": "Searching",
+      "description": "Linear search, binary search, lookup algorithms and their application."
+    },
+    {
+      "topic_id": "T03",
+      "name": "Sorting",
+      "description": "Ordering collections using insertion, selection, bubble, merge and quicksort."
+    },
+    {
+      "topic_id": "T04",
+      "name": "Trees",
+      "description": "Tree properties, binary search tree operations, traversals, and height."
+    },
+    {
+      "topic_id": "T05",
+      "name": "Graphs",
+      "description": "Graph representations, breadth-first and depth-first search, and graph paths."
+    },
+    {
+      "topic_id": "T06",
+      "name": "Algorithm complexity",
+      "description": "Asymptotic notation, operation counts, and time or space complexity analysis."
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema_version": "veritas-benchmark-2.0",
+  "split": "pairs",
+  "course_id": "SYNTH-DSA",
+  "syllabus_version": "draft-1",
+  "is_mock": true,
+  "label_status": "provisional_pending_review",
+  "source": "original_synthetic_items",
+  "pairs": [
+    {
+      "id": "V2PAIR-001",
+      "family_id": "V2PAIR-001",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-001-A",
+        "prompt": "A sorted set of records uses consecutive slots. Explain how to shift elements to insert one record at a known index.",
+        "expected_topic_id": "T01"
+      },
+      "b": {
+        "id": "V2PAIR-001-B",
+        "prompt": "A sorted set of records uses consecutive slots. Explain how to locate the index of a requested record by repeatedly halving the range.",
+        "expected_topic_id": "T02"
+      },
+      "label_rationale": "Insertion mechanics versus lookup."
+    },
+    {
+      "id": "V2PAIR-002",
+      "family_id": "V2PAIR-002",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-002-A",
+        "prompt": "Given an unordered list of values, demonstrate one full selection-sort pass.",
+        "expected_topic_id": "T03"
+      },
+      "b": {
+        "id": "V2PAIR-002-B",
+        "prompt": "Given an unordered list of values, derive the asymptotic comparison count of selection sort.",
+        "expected_topic_id": "T06"
+      },
+      "label_rationale": "Sorting procedure versus complexity."
+    },
+    {
+      "id": "V2PAIR-003",
+      "family_id": "V2PAIR-003",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-003-A",
+        "prompt": "Given a rooted tree with root A, children B and C, and links A-B and A-C, identify the leaf nodes.",
+        "expected_topic_id": "T04"
+      },
+      "b": {
+        "id": "V2PAIR-003-B",
+        "prompt": "Given a rooted tree with root A, children B and C, and links A-B and A-C, construct its undirected graph adjacency matrix.",
+        "expected_topic_id": "T05"
+      },
+      "label_rationale": "Tree properties versus graph representation on the same structure."
+    },
+    {
+      "id": "V2PAIR-004",
+      "family_id": "V2PAIR-004",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-004-A",
+        "prompt": "On an ordered list, trace binary-search midpoint comparisons for a missing key.",
+        "expected_topic_id": "T02"
+      },
+      "b": {
+        "id": "V2PAIR-004-B",
+        "prompt": "On an ordered list, derive the order of growth in the number of binary-search comparisons for a missing key.",
+        "expected_topic_id": "T06"
+      },
+      "label_rationale": "Lookup procedure versus cost."
+    },
+    {
+      "id": "V2PAIR-005",
+      "family_id": "V2PAIR-005",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-005-A",
+        "prompt": "For a connected graph, trace breadth-first visits beginning at vertex S.",
+        "expected_topic_id": "T05"
+      },
+      "b": {
+        "id": "V2PAIR-005-B",
+        "prompt": "For a connected graph, determine the asymptotic runtime of breadth-first traversal in terms of vertices and edges.",
+        "expected_topic_id": "T06"
+      },
+      "label_rationale": "Graph traversal versus complexity."
+    },
+    {
+      "id": "V2PAIR-006",
+      "family_id": "V2PAIR-006",
+      "kind": "switch",
+      "a": {
+        "id": "V2PAIR-006-A",
+        "prompt": "A contiguous array contains [1,4,6,2,5]. Demonstrate the merge-sort merge of the two ordered runs.",
+        "expected_topic_id": "T03"
+      },
+      "b": {
+        "id": "V2PAIR-006-B",
+        "prompt": "A contiguous array contains [1,4,6,2,5]. Delete value 6 at index 2 and demonstrate how the remaining items shift.",
+        "expected_topic_id": "T01"
+      },
+      "label_rationale": "Ordering versus array deletion on the same input."
+    },
+    {
+      "id": "V2PAIR-007",
+      "family_id": "V2PAIR-007",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-007-A",
+        "prompt": "A contiguous list of 12 occupied cells has one empty slot; describe how to insert a value at index 3.",
+        "expected_topic_id": "T01"
+      },
+      "b": {
+        "id": "V2PAIR-007-B",
+        "prompt": "A contiguous list of 20 occupied cells has one empty slot; describe how to insert a value at index 7.",
+        "expected_topic_id": "T01"
+      },
+      "label_rationale": "Numbers change, array insertion stays."
+    },
+    {
+      "id": "V2PAIR-008",
+      "family_id": "V2PAIR-008",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-008-A",
+        "prompt": "Trace a halving lookup for value 18 in [2,6,10,18,25].",
+        "expected_topic_id": "T02"
+      },
+      "b": {
+        "id": "V2PAIR-008-B",
+        "prompt": "Trace a halving lookup for value 42 in [5,14,30,42,61].",
+        "expected_topic_id": "T02"
+      },
+      "label_rationale": "Key and list values change, lookup stays."
+    },
+    {
+      "id": "V2PAIR-009",
+      "family_id": "V2PAIR-009",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-009-A",
+        "prompt": "Illustrate a bubble-sort sweep on [8,5,2,6].",
+        "expected_topic_id": "T03"
+      },
+      "b": {
+        "id": "V2PAIR-009-B",
+        "prompt": "Illustrate a bubble-sort sweep on [7,4,1,9].",
+        "expected_topic_id": "T03"
+      },
+      "label_rationale": "Input numbers change, sorting stays."
+    },
+    {
+      "id": "V2PAIR-010",
+      "family_id": "V2PAIR-010",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-010-A",
+        "prompt": "List the preorder visits of a binary tree with root J, left child K and right child L.",
+        "expected_topic_id": "T04"
+      },
+      "b": {
+        "id": "V2PAIR-010-B",
+        "prompt": "List the preorder visits of a binary tree with root F, left child G and right child H.",
+        "expected_topic_id": "T04"
+      },
+      "label_rationale": "Node names change, tree traversal stays."
+    },
+    {
+      "id": "V2PAIR-011",
+      "family_id": "V2PAIR-011",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-011-A",
+        "prompt": "Trace depth-first graph visits for edges S-T, T-U and U-W, starting at S.",
+        "expected_topic_id": "T05"
+      },
+      "b": {
+        "id": "V2PAIR-011-B",
+        "prompt": "Trace depth-first graph visits for edges A-B, B-C and C-D, starting at A.",
+        "expected_topic_id": "T05"
+      },
+      "label_rationale": "Vertex names change, graph traversal stays."
+    },
+    {
+      "id": "V2PAIR-012",
+      "family_id": "V2PAIR-012",
+      "kind": "invariant",
+      "a": {
+        "id": "V2PAIR-012-A",
+        "prompt": "Determine the order of growth of the operation count 9n^2 + 3n + 8.",
+        "expected_topic_id": "T06"
+      },
+      "b": {
+        "id": "V2PAIR-012-B",
+        "prompt": "Determine the order of growth of the operation count 2n^2 + 17n + 1.",
+        "expected_topic_id": "T06"
+      },
+      "label_rationale": "Coefficients change, complexity stays."
+    }
+  ]
+}

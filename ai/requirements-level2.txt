@@ -1,0 +1,3 @@
+# Optional isolated CPU environment. Install CPU PyTorch first.
+# Exact resolved library versions and model-file hashes are recorded in reports.
+sentence-transformers>=5,<6

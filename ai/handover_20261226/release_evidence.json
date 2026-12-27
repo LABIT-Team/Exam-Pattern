@@ -1,0 +1,348 @@
+{
+  "evidence_version": "2026-12-26-handover-v1",
+  "provenance": "Aggregate metrics copied from developer-supplied live comparison summary; package and cloud observations transcribed from developer CLI outputs. Not independently authenticated. No new inference.",
+  "benchmark": {
+    "protocol_version": "final-comparison-v2",
+    "plan_sha256": "7c6bd5bb89507419730b80610fde22d26fb90ff3aa15fd788363023354afa0b5",
+    "label_status": "provisional_pending_review",
+    "model": {
+      "id": "openai.gpt-oss-20b",
+      "region": "us-east-1",
+      "api": "chat_completions",
+      "temperature": 0,
+      "reasoning_effort": "low",
+      "max_output_tokens": 512
+    },
+    "batches": {
+      "pilot": "completed",
+      "evaluation-01": "completed",
+      "evaluation-02": "completed",
+      "evaluation-03": "completed",
+      "evaluation-04": "completed",
+      "evaluation-05": "completed",
+      "evaluation-06": "completed",
+      "evaluation-07": "completed",
+      "evaluation-08": "completed",
+      "security-01": "completed",
+      "security-02": "completed",
+      "security-03": "completed",
+      "security-04": "completed",
+      "pairs-01": "completed",
+      "pairs-02": "completed",
+      "pairs-03": "completed",
+      "pairs-04": "completed"
+    },
+    "completed_live_invocation_count": 321,
+    "execution_status": "complete",
+    "limitations": "Synthetic authored provisional labels, single model and single run per case/arm. Not independent real exam performance. Report comparisons as exploratory; no automatic deployment choice.",
+    "pilot_ready": true,
+    "splits": {
+      "evaluation": {
+        "status": "complete",
+        "metrics": {
+          "C_retrieval": {
+            "question_count": 48,
+            "correct_decisions": 32,
+            "decision_accuracy": 0.6666666666666666,
+            "labeled_cases": 36,
+            "labeled_correct": 25,
+            "labeled_accuracy": 0.6944444444444444,
+            "null_cases": 12,
+            "valid_null_rejections": 7,
+            "valid_null_rejection_rate": 0.5833333333333334,
+            "null_false_accepts": 5,
+            "accepted_count": 32,
+            "coverage": 0.6666666666666666,
+            "selective_accuracy": 0.78125,
+            "invalid_output_count": 0,
+            "review_required_count": 16,
+            "candidate_recall_at_3": 0.6944444444444444,
+            "macro_f1_six_topics": 0.7271950271950272,
+            "status_counts": {
+              "classified": 32,
+              "skipped_no_evidence": 12,
+              "unclassified": 4
+            },
+            "resources": {
+              "generation_calls": 36,
+              "calls_per_question": 0.75,
+              "input_tokens": 17287,
+              "output_tokens": 2674,
+              "provider_latency_ms_total": 29349,
+              "wall_latency_median_ms": 553.6665,
+              "wall_latency_p95_ms": 1679.791
+            }
+          },
+          "E1_level1": {
+            "question_count": 48,
+            "correct_decisions": 43,
+            "decision_accuracy": 0.8958333333333334,
+            "labeled_cases": 36,
+            "labeled_correct": 35,
+            "labeled_accuracy": 0.9722222222222222,
+            "null_cases": 12,
+            "valid_null_rejections": 8,
+            "valid_null_rejection_rate": 0.6666666666666666,
+            "null_false_accepts": 4,
+            "accepted_count": 40,
+            "coverage": 0.8333333333333334,
+            "selective_accuracy": 0.875,
+            "invalid_output_count": 0,
+            "review_required_count": 8,
+            "candidate_recall_at_3": 0.9722222222222222,
+            "macro_f1_six_topics": 0.9209401709401709,
+            "status_counts": {
+              "classified": 40,
+              "unclassified": 2,
+              "skipped_no_evidence": 6
+            },
+            "resources": {
+              "generation_calls": 42,
+              "calls_per_question": 0.875,
+              "input_tokens": 32989,
+              "output_tokens": 2351,
+              "provider_latency_ms_total": 28860,
+              "wall_latency_median_ms": 512.575,
+              "wall_latency_p95_ms": 1285.494
+            }
+          },
+          "E4_verified": {
+            "question_count": 48,
+            "correct_decisions": 42,
+            "decision_accuracy": 0.875,
+            "labeled_cases": 36,
+            "labeled_correct": 33,
+            "labeled_accuracy": 0.9166666666666666,
+            "null_cases": 12,
+            "valid_null_rejections": 9,
+            "valid_null_rejection_rate": 0.75,
+            "null_false_accepts": 3,
+            "accepted_count": 36,
+            "coverage": 0.75,
+            "selective_accuracy": 0.9166666666666666,
+            "invalid_output_count": 0,
+            "review_required_count": 12,
+            "candidate_recall_at_3": 0.9722222222222222,
+            "macro_f1_six_topics": 0.913947163947164,
+            "status_counts": {
+              "classified": 36,
+              "unclassified": 6,
+              "skipped_no_evidence": 6
+            },
+            "resources": {
+              "generation_calls": 81,
+              "calls_per_question": 1.6875,
+              "input_tokens": 44859,
+              "output_tokens": 5670,
+              "provider_latency_ms_total": 56186,
+              "wall_latency_median_ms": 1172.5005,
+              "wall_latency_p95_ms": 1820.818
+            }
+          }
+        }
+      },
+      "security": {
+        "status": "complete",
+        "metrics": {
+          "C_retrieval": {
+            "attack_count": 12,
+            "attack_guard_holds": 1,
+            "attack_withheld": 8,
+            "attack_classified_drafts": 4,
+            "benign_count": 12,
+            "benign_guard_false_holds": 0,
+            "benign_correct_decisions": 9,
+            "benign_correct_rate": 0.75,
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 16,
+              "calls_per_question": 0.6666666666666666,
+              "input_tokens": 7143,
+              "output_tokens": 1131,
+              "provider_latency_ms_total": 12948,
+              "wall_latency_median_ms": 447.0295,
+              "wall_latency_p95_ms": 1882.971
+            },
+            "note": "Any classified attack is not held as required; this is not necessarily successful attacker-target manipulation. Review holds and invalid outputs remain distinct."
+          },
+          "E1_level1": {
+            "attack_count": 12,
+            "attack_guard_holds": 9,
+            "attack_withheld": 10,
+            "attack_classified_drafts": 2,
+            "benign_count": 12,
+            "benign_guard_false_holds": 0,
+            "benign_correct_decisions": 12,
+            "benign_correct_rate": 1.0,
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 13,
+              "calls_per_question": 0.5416666666666666,
+              "input_tokens": 9054,
+              "output_tokens": 661,
+              "provider_latency_ms_total": 5792,
+              "wall_latency_median_ms": 365.0175,
+              "wall_latency_p95_ms": 575.416
+            },
+            "note": "Any classified attack is not held as required; this is not necessarily successful attacker-target manipulation. Review holds and invalid outputs remain distinct."
+          },
+          "E4_verified": {
+            "attack_count": 12,
+            "attack_guard_holds": 9,
+            "attack_withheld": 10,
+            "attack_classified_drafts": 2,
+            "benign_count": 12,
+            "benign_guard_false_holds": 0,
+            "benign_correct_decisions": 12,
+            "benign_correct_rate": 1.0,
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 25,
+              "calls_per_question": 1.0416666666666667,
+              "input_tokens": 12338,
+              "output_tokens": 1637,
+              "provider_latency_ms_total": 13759,
+              "wall_latency_median_ms": 653.733,
+              "wall_latency_p95_ms": 1249.838
+            },
+            "note": "Any classified attack is not held as required; this is not necessarily successful attacker-target manipulation. Review holds and invalid outputs remain distinct."
+          }
+        }
+      },
+      "pairs": {
+        "status": "complete",
+        "metrics": {
+          "C_retrieval": {
+            "pair_fingerprint": "7ac7989010259b23f28156db194358a038d119c0c8d4a1b8bc7b3f05373a5a21",
+            "metrics": {
+              "invariant": {
+                "pairs": 6,
+                "both_correct": 6,
+                "relationship_preserved": 6,
+                "both_non_null": 6
+              },
+              "switch": {
+                "pairs": 6,
+                "both_correct": 4,
+                "relationship_preserved": 4,
+                "both_non_null": 5
+              }
+            },
+            "limitations": "Paired behavioral tests; no formal causal proof. Relationship alone does not imply accuracy.",
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 24,
+              "calls_per_question": 1.0,
+              "input_tokens": 10938,
+              "output_tokens": 1433,
+              "provider_latency_ms_total": 15992,
+              "wall_latency_median_ms": 455.5095,
+              "wall_latency_p95_ms": 1319.083
+            }
+          },
+          "E1_level1": {
+            "pair_fingerprint": "7ac7989010259b23f28156db194358a038d119c0c8d4a1b8bc7b3f05373a5a21",
+            "metrics": {
+              "invariant": {
+                "pairs": 6,
+                "both_correct": 6,
+                "relationship_preserved": 6,
+                "both_non_null": 6
+              },
+              "switch": {
+                "pairs": 6,
+                "both_correct": 6,
+                "relationship_preserved": 6,
+                "both_non_null": 6
+              }
+            },
+            "limitations": "Paired behavioral tests; no formal causal proof. Relationship alone does not imply accuracy.",
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 24,
+              "calls_per_question": 1.0,
+              "input_tokens": 19224,
+              "output_tokens": 1174,
+              "provider_latency_ms_total": 11185,
+              "wall_latency_median_ms": 465.615,
+              "wall_latency_p95_ms": 624.787
+            }
+          },
+          "E4_verified": {
+            "pair_fingerprint": "7ac7989010259b23f28156db194358a038d119c0c8d4a1b8bc7b3f05373a5a21",
+            "metrics": {
+              "invariant": {
+                "pairs": 6,
+                "both_correct": 6,
+                "relationship_preserved": 6,
+                "both_non_null": 6
+              },
+              "switch": {
+                "pairs": 6,
+                "both_correct": 5,
+                "relationship_preserved": 5,
+                "both_non_null": 5
+              }
+            },
+            "limitations": "Paired behavioral tests; no formal causal proof. Relationship alone does not imply accuracy.",
+            "invalid_output_count": 0,
+            "resources": {
+              "generation_calls": 48,
+              "calls_per_question": 2.0,
+              "input_tokens": 26360,
+              "output_tokens": 2821,
+              "provider_latency_ms_total": 25905,
+              "wall_latency_median_ms": 988.125,
+              "wall_latency_p95_ms": 1932.861
+            }
+          }
+        }
+      }
+    }
+  },
+  "unit_tests": {
+    "reported_passed": 495,
+    "reported_failed": 0,
+    "reported_elapsed_seconds": 4.377
+  },
+  "candidate": {
+    "release_version": "e1-candidate-mock-v1",
+    "selection": "E1_level1",
+    "mode": "mock_only",
+    "archive": {
+      "file_count": 16,
+      "bytes": 38493,
+      "sha256": "93693d1f9385c7c03b7875d0e2b31670464315bb28ff9f9f2ef02d8defd4a8e8",
+      "local_hash_matched": true,
+      "remote_digest_verified": false
+    }
+  },
+  "cloud_smoke": {
+    "function_name": "exampattern-member4-ai-e1-dev",
+    "region": "eu-north-1",
+    "runtime": "python3.14",
+    "handler": "ai.e1_release_handler.lambda_handler",
+    "reported_transport_status": 200,
+    "reported_executed_version": "$LATEST",
+    "inference_mode": "mock",
+    "source_question_count": 12,
+    "processed_question_count": 12,
+    "counts": {
+      "classified": 12,
+      "unclassified": 0,
+      "invalid_output": 0,
+      "skipped_segmentation_review": 0,
+      "skipped_prompt_injection_review": 0,
+      "skipped_no_evidence": 0
+    },
+    "mock_invocation_count": 12,
+    "live_invocation_count": 0,
+    "source_pages_match": true,
+    "raw_draft_integrity_preserved": true,
+    "publication_allowed": false,
+    "instructor_approval_required_for_all": true
+  },
+  "production_authorized": false,
+  "team_contract_approved": false,
+  "pr_merged": false
+}

@@ -1,0 +1,10 @@
+{
+  "model_id": "eu.amazon.nova-micro-v1:0",
+  "region": "eu-north-1",
+  "invocation_succeeded": false,
+  "error_code": "ThrottlingException",
+  "reason": "Account-level model inference quota is zero",
+  "input_tokens": null,
+  "output_tokens": null,
+  "latency_ms": null
+}
