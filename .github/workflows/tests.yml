@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - develop
+      - data-processing
+  pull_request:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  processing:
+    name: Processing (PDF extraction and contract)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: processing
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Tesseract OCR
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests and extraction JSON v1 schema checks
+        run: python -m pytest -q
+
+  ai:
+    name: AI (extraction comparison report)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install pytest==8.4.2
+
+      - name: Run tests
+        run: python -m pytest -q
