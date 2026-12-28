@@ -64,6 +64,7 @@ PAPER = {
     "course_id": "C001",
     "filename": "SE_midterm_2025.pdf",
     "status": "uploaded",
+    "course_code": "SE",
 }
 
 PROCESSING_JOBS = [

@@ -19,7 +19,12 @@ from typing import Any
 from common.errors import AccessDeniedError, InvalidStateError, NotFoundError, ValidationError
 
 
-DEFAULT_JSON_HEADERS = {"Content-Type": "application/json"}
+DEFAULT_JSON_HEADERS = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization",
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,PUT,OPTIONS",
+}
 
 
 def _normalize_headers(headers: Any) -> dict[str, Any]:
@@ -116,22 +121,32 @@ def parse_json_body(event: dict[str, Any]) -> Any:
 
 
 def extract_auth_context(event: dict[str, Any]) -> dict[str, Any] | None:
-    """Return trusted authentication context.
+    """Extract trusted authentication context from API Gateway HTTP API v2 JWT claims."""
 
-    UNRESOLVED INTEGRATION POINT:
-    - The team has not confirmed API Gateway type or authorizer claim format.
-    - This function intentionally does NOT read role/identity from request body,
-      query parameters, path parameters, or client-controlled headers.
-
-    Until the auth contract is confirmed, this returns None. Handlers that require
-    authentication must reject requests when no trusted auth context is available.
-    """
     if not isinstance(event, dict):
         raise ValidationError("Event must be an object")
 
-    # Explicitly ignore any client-supplied identity fields.
-    # Trusted auth extraction will be implemented once the authorizer contract is agreed.
-    return None
+    request_context = event.get("requestContext")
+    if not isinstance(request_context, dict):
+        return None
+
+    authorizer = request_context.get("authorizer")
+    if not isinstance(authorizer, dict):
+        return None
+
+    jwt = authorizer.get("jwt")
+    if not isinstance(jwt, dict):
+        return None
+
+    claims = jwt.get("claims")
+    if not isinstance(claims, dict):
+        return None
+
+    subject = claims.get("sub")
+    if not isinstance(subject, str) or not subject.strip():
+        return None
+
+    return {"claims": claims}
 
 
 def parse_api_gateway_http_event(event: dict[str, Any]) -> dict[str, Any]:

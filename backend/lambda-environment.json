@@ -1,0 +1,12 @@
+{
+    "Variables":  {
+                      "MEMBERSHIPS_TABLE":  "exam-pattern-memberships",
+                      "PROCESSING_JOBS_TABLE":  "exam-pattern-processing-jobs",
+                      "QUESTIONS_TABLE":  "exam-pattern-questions",
+                      "COURSES_TABLE":  "exam-pattern-courses",
+                      "PAPERS_BUCKET":  "exampattern-papers-547090165282",
+                      "PAPERS_TABLE":  "exam-pattern-papers",
+                      "SYLLABUS_TOPICS_TABLE":  "exam-pattern-syllabus-topics",
+                      "SYLLABI_TABLE":  "exam-pattern-syllabi"
+                  }
+}
