@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction_result.v1.schema.json",
+  "title": "Exam PDF extraction result v1",
+  "description": "Page-numbered text with quality flags produced before AI topic classification. Only pages with quality_status == 'ok' should be classified.",
+  "type": "object",
+  "required": ["schema_version", "paper", "status", "methods", "pages", "summary"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "paper": {
+      "type": "object",
+      "required": ["paper_id", "course_code", "source_type"],
+      "properties": {
+        "paper_id": { "type": "string" },
+        "course_code": { "type": "string" },
+        "term": { "type": ["string", "null"] },
+        "exam_type": { "type": ["string", "null"] },
+        "language": { "type": "string" },
+        "authorized_by": { "type": ["string", "null"] },
+        "source_type": { "enum": ["digital", "scanned", "mixed", "unknown"] }
+      }
+    },
+    "status": { "enum": ["extracted", "needs_review", "failed"] },
+    "methods": { "type": "array", "items": { "type": "string" } },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page_number",
+          "text",
+          "method",
+          "char_count",
+          "line_count",
+          "quality_status",
+          "quality_reasons",
+          "question_numbers"
+        ],
+        "properties": {
+          "page_number": { "type": "integer", "minimum": 1 },
+          "text": { "type": "string" },
+          "method": { "type": "string" },
+          "char_count": { "type": "integer", "minimum": 0 },
+          "line_count": { "type": "integer", "minimum": 0 },
+          "quality_status": { "enum": ["ok", "needs_review", "rejected"] },
+          "quality_reasons": { "type": "array", "items": { "type": "string" } },
+          "question_numbers": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["page_count", "ok_pages", "needs_review_pages", "rejected_pages", "ocr_pages"],
+      "properties": {
+        "page_count": { "type": "integer", "minimum": 0 },
+        "ok_pages": { "type": "integer", "minimum": 0 },
+        "needs_review_pages": { "type": "integer", "minimum": 0 },
+        "rejected_pages": { "type": "integer", "minimum": 0 },
+        "ocr_pages": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

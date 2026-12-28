@@ -18,6 +18,8 @@ samconfig.toml
 
 # Local exam papers and private datasets (never commit private PDFs)
 *.pdf
+!processing/fixtures/*.pdf
+processing/output/
 
 # Python
 venv/

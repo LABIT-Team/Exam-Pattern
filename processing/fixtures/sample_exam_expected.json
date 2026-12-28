@@ -1,0 +1,20 @@
+{
+  "paper_id": "P001",
+  "course_code": "SYN101",
+  "source_type": "synthetic",
+  "disclaimer": "SYNTHETIC SAMPLE EXAM - NOT A REAL EXAM",
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "SYNTHETIC SAMPLE EXAM - NOT A REAL EXAM\nCourse: SYN101   Paper: P001\nInstructions: Answer all questions. Short explanations.\n1. Explain the role of test coverage in software testing.\n(a) Define statement coverage and branch coverage.\n(b) Give one limitation of coverage as a quality measure.\n2. List two differences between unit tests and integration tests.\n(a) Where does each test type usually run in the build pipeline?\n(b) Which one detects interface mismatches earlier?\n3. A function has three independent if statements. How many\nbranch paths exist in the worst case? Show your reasoning.\nSynthetic fixture for ExamPattern AI development only\nPage 1 of 3"
+    },
+    {
+      "page_number": 2,
+      "text": "SYNTHETIC SAMPLE EXAM - NOT A REAL EXAM\nCourse: SYN101   Paper: P001\nInstructions: Answer all questions. Short explanations.\n4. Describe how a hash table handles a collision.\n(a) Compare separate chaining with open addressing.\n(b) What happens to lookup cost when the load factor grows?\n5. Trace the output of this pseudocode:\ntotal = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)\n6. State one advantage and one disadvantage of recursion.\nSynthetic fixture for ExamPattern AI development only\nPage 2 of 3"
+    },
+    {
+      "page_number": 3,
+      "text": "SYNTHETIC SAMPLE EXAM - NOT A REAL EXAM\nCourse: SYN101   Paper: P001\nInstructions: Answer all questions. Short explanations.\n7. Given the list [5, 1, 4, 2, 8], write the order after one\npass of insertion sort from left to right.\n8. Explain why a database index speeds up reads but slows down writes.\n(a) Name two situations where adding an index is a poor choice.\n(b) How does a composite index differ from a single-column index?\nEND OF SYNTHETIC SAMPLE PAPER\nSynthetic fixture for ExamPattern AI development only\nPage 3 of 3"
+    }
+  ]
+}
