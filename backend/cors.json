@@ -1,0 +1,9 @@
+{
+  "AllowOrigins": [
+    "https://exampattern-web-ten.vercel.app",
+    "http://localhost:5173"
+  ],
+  "AllowMethods": ["GET", "POST", "PATCH", "OPTIONS"],
+  "AllowHeaders": ["authorization", "content-type"],
+  "MaxAge": 300
+}
