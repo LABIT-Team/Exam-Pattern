@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-courses",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-memberships",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-papers",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-processing-jobs",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-questions",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-syllabi",
+        "arn:aws:dynamodb:eu-north-1:547090165282:table/exam-pattern-syllabus-topics"
+      ]
+    }
+  ]
+}

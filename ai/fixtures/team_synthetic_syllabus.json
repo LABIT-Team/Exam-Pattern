@@ -1,0 +1,14 @@
+{
+  "course_id": "SYNTH-SYN101",
+  "version": "integration-test-only-1",
+  "is_mock": true,
+  "topics": [
+    {"topic_id":"I01","name":"Software testing and coverage","description":"Test coverage, statement coverage, branch coverage, software quality measures, independent if statements and branch paths."},
+    {"topic_id":"I02","name":"Unit and integration tests","description":"Unit tests, integration tests, interface mismatches, build pipeline."},
+    {"topic_id":"I03","name":"Hash tables","description":"Hash table collisions, separate chaining, open addressing, lookup cost and load factor."},
+    {"topic_id":"I04","name":"Program tracing and control flow","description":"Pseudocode loops, trace program output, for loop accumulator and arithmetic."},
+    {"topic_id":"I05","name":"Recursion","description":"Recursion advantages and disadvantages, recursive functions."},
+    {"topic_id":"I06","name":"Sorting algorithms","description":"Insertion sort, sorting passes and ordering lists."},
+    {"topic_id":"I07","name":"Database indexing","description":"Database indexes, read and write costs, composite index and single-column index, index tradeoffs."}
+  ]
+}

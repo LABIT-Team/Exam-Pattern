@@ -1,0 +1,9 @@
+{
+    "AuthFlow":  "USER_AUTH",
+    "ClientId":  "13crqgqbir2rdjablla9bb7qgm",
+    "AuthParameters":  {
+                           "USERNAME":  "bettynure@gmail.com",
+                           "PREFERRED_CHALLENGE":  "PASSWORD",
+                           "PASSWORD":  "@BETTYis1219"
+                       }
+}

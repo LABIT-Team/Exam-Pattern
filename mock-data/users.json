@@ -1,0 +1,22 @@
+[
+  {
+    "userId": "student-001",
+    "email": "student@example.com",
+    "role": "Student"
+  },
+  {
+    "userId": "tutor-001",
+    "email": "tutor@example.com",
+    "role": "Tutor"
+  },
+  {
+    "userId": "instructor-001",
+    "email": "instructor@example.com",
+    "role": "Instructor"
+  },
+  {
+    "userId": "admin-001",
+    "email": "admin@example.com",
+    "role": "Admin"
+  }
+]

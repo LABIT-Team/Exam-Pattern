@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "api_responses.v1.schema.json",
+  "title": "ExamPattern AI API Gateway responses v1",
+  "description": "All Lambda responses use API Gateway proxy format with JSON body envelope: {ok: true, data: ...} or {ok: false, error: ...}.",
+  "type": "object",
+  "required": ["statusCode", "headers", "body"],
+  "properties": {
+    "statusCode": {
+      "type": "integer",
+      "enum": [200, 201, 400, 403, 404, 409, 500, 503]
+    },
+    "headers": {
+      "type": "object",
+      "required": ["Content-Type"],
+      "properties": { "Content-Type": { "const": "application/json" } }
+    },
+    "body": { "type": "string" }
+  },
+  "definitions": {
+    "SuccessEnvelope": {
+      "type": "object",
+      "required": ["ok", "data"],
+      "properties": {
+        "ok": { "const": true },
+        "data": {}
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": { "type": "string" }
+      }
+    },
+    "PaperStatusData": {
+      "type": "object",
+      "required": ["paper_id", "course_id", "publication_status", "paper", "jobs"],
+      "properties": {
+        "paper_id": { "type": "string" },
+        "course_id": { "type": "string" },
+        "publication_status": { "type": ["string", "null"] },
+        "paper": { "type": "object" },
+        "jobs": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "PublicationResultData": {
+      "type": "object",
+      "required": ["paper_id", "course_id", "status", "published_question_ids", "approved_by", "approved_at"],
+      "properties": {
+        "paper_id": { "type": "string" },
+        "course_id": { "type": "string" },
+        "status": { "const": "published" },
+        "published_question_ids": { "type": "array", "items": { "type": "string" } },
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": ["string", "null"] }
+      }
+    },
+    "StudentQuestionsData": {
+      "type": "array",
+      "description": "Only questions with status == 'published' for papers in the requested course",
+      "items": {
+        "type": "object",
+        "required": ["id", "paper_id", "prompt", "status"],
+        "properties": {
+          "status": { "const": "published" }
+        }
+      }
+    }
+  }
+}

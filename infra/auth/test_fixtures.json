@@ -1,0 +1,65 @@
+{
+  "_comment": "Safe synthetic test fixtures only. Never use real student emails or passwords. Passwords must be supplied at runtime via local environment variables when provisioning dev users.",
+  "users": [
+    {
+      "userId": "student-001",
+      "email": "student@example.com",
+      "group": "Student",
+      "role_lowercase": "student",
+      "expected_permissions": {
+        "view_published_questions": true,
+        "view_analytics": true,
+        "view_draft_questions": false,
+        "review_ai_labels": false,
+        "upload_paper": false,
+        "publish_question": false,
+        "manage_users": false
+      }
+    },
+    {
+      "userId": "tutor-001",
+      "email": "tutor@example.com",
+      "group": "Tutor",
+      "role_lowercase": "tutor",
+      "expected_permissions": {
+        "view_published_questions": true,
+        "view_analytics": true,
+        "view_draft_questions": true,
+        "review_ai_labels": true,
+        "upload_paper": false,
+        "publish_question": false,
+        "manage_users": false
+      }
+    },
+    {
+      "userId": "instructor-001",
+      "email": "instructor@example.com",
+      "group": "Instructor",
+      "role_lowercase": "instructor",
+      "expected_permissions": {
+        "view_published_questions": true,
+        "view_analytics": true,
+        "view_draft_questions": true,
+        "review_ai_labels": true,
+        "upload_paper": true,
+        "publish_question": true,
+        "manage_users": false
+      }
+    },
+    {
+      "userId": "admin-001",
+      "email": "admin@example.com",
+      "group": "Admin",
+      "role_lowercase": "admin",
+      "expected_permissions": {
+        "view_published_questions": true,
+        "view_analytics": true,
+        "view_draft_questions": true,
+        "review_ai_labels": true,
+        "upload_paper": true,
+        "publish_question": true,
+        "manage_users": true
+      }
+    }
+  ]
+}
