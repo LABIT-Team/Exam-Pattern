@@ -1,0 +1,61 @@
+﻿{
+  "notes": "Trusted identity is injected by the API Gateway authorizer via common.lambda_api.extract_auth_context; never send user_id or role in request bodies/headers. Examples below assume an instructor with user_id U_INSTRUCTOR_001 in course C001 and an approved syllabus topic T001.",
+  "routes": {
+    "GET /health": {
+      "request": {},
+      "response": { "statusCode": 200, "body": { "ok": true, "service": "ExamPattern-Backend-Lambda", "status": "healthy" } }
+    },
+    "GET /courses": {
+      "request": {},
+      "response": { "statusCode": 200, "body": { "ok": true, "data": [{ "id": "C001", "name": "Software Engineering", "description": "Pilot course for ExamPattern AI" }] } }
+    },
+    "GET /courses/{course_id}": {
+      "request": { "pathParameters": { "course_id": "C001" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "id": "C001", "name": "Software Engineering", "description": "Pilot course for ExamPattern AI" } } }
+    },
+    "GET /courses/{course_id}/syllabi": {
+      "request": { "pathParameters": { "course_id": "C001" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": [{ "id": "S001", "course_id": "C001", "name": "Software Engineering Syllabus", "status": "approved" }] } }
+    },
+    "POST /papers": {
+      "request": { "body": { "id": "P100", "course_id": "C001", "course_code": "SE", "filename": "SE_final_2026.pdf" } },
+      "response": { "statusCode": 201, "body": { "ok": true, "data": { "id": "P100", "course_id": "C001", "course_code": "SE", "filename": "SE_final_2026.pdf", "status": "uploaded" } } }
+    },
+    "POST /papers/{paper_id}/upload-url": {
+      "request": { "pathParameters": { "paper_id": "P100" }, "body": { "filename": "SE_final_2026.pdf", "content_type": "application/pdf" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "paper_id": "P100", "course_id": "C001", "bucket": "<PAPERS_BUCKET>", "key": "courses/C001/papers/P100/SE_final_2026.pdf", "upload_url": "https://s3...signed...", "expires_in": 900, "required_headers": { "Content-Type": "application/pdf" } } } }
+    },
+    "GET /papers/{paper_id}/status": {
+      "request": { "pathParameters": { "paper_id": "P100" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "paper_id": "P100", "course_id": "C001", "publication_status": "uploaded", "paper": { "id": "P100", "course_id": "C001", "status": "uploaded" }, "jobs": [{ "id": "P100-extraction", "paper_id": "P100", "job_type": "pdf_extraction", "status": "queued" }] } } }
+    },
+    "POST /papers/{paper_id}/extraction": {
+      "request": { "pathParameters": { "paper_id": "P100" }, "body": { "job_id": "P100-extraction", "extraction_result": { "schema_version": "1.0", "paper": { "paper_id": "P100", "course_code": "SE", "source_type": "digital" }, "status": "extracted", "methods": ["pdfplumber"], "pages": [{ "page_number": 1, "text": "1. Explain test coverage.", "method": "digital", "char_count": 25, "line_count": 1, "quality_status": "ok", "quality_reasons": [], "question_numbers": [1] }], "summary": { "page_count": 1, "ok_pages": 1, "needs_review_pages": 0, "rejected_pages": 0, "ocr_pages": 0 } } } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "ok": true, "idempotent": false, "job_id": "P100-extraction", "paper_id": "P100", "course_id": "C001", "extraction_status": "extracted", "job_status": "extraction_extracted", "attempt": 1, "extraction_result": {}, "job": {} } } }
+    },
+    "POST /papers/{paper_id}/questions": {
+      "request": { "pathParameters": { "paper_id": "P100" }, "body": { "questions": [{ "id": "Q100", "paper_id": "P100", "prompt": "Explain test coverage.", "question_number": 1 }] } },
+      "response": { "statusCode": 201, "body": { "ok": true, "data": [{ "id": "Q100", "paper_id": "P100", "prompt": "Explain test coverage.", "question_number": 1, "status": "draft", "topic_id": null }] } }
+    },
+    "GET /papers/{paper_id}/questions": {
+      "request": { "pathParameters": { "paper_id": "P100" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": [{ "id": "Q100", "paper_id": "P100", "prompt": "Explain test coverage.", "status": "draft", "topic_id": null }] } }
+    },
+    "PATCH /questions/{question_id}": {
+      "request": { "pathParameters": { "question_id": "Q100" }, "body": { "prompt": "Define test coverage.", "topic_id": "T001" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "id": "Q100", "paper_id": "P100", "prompt": "Define test coverage.", "status": "draft", "topic_id": "T001" } } }
+    },
+    "POST /papers/{paper_id}/publish": {
+      "request": { "pathParameters": { "paper_id": "P100" }, "body": { "approved": true } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": { "paper_id": "P100", "course_id": "C001", "status": "published", "published_question_ids": ["Q100"], "approved_by": "U_INSTRUCTOR_001", "approved_at": "2026-12-27T00:00:00Z" } } }
+    },
+    "GET /courses/{course_id}/published-questions": {
+      "request": { "pathParameters": { "course_id": "C001" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": [{ "id": "Q100", "paper_id": "P100", "prompt": "Define test coverage.", "status": "published", "topic_id": "T001" }] } }
+    },
+    "GET /syllabi/{syllabus_id}/topics": {
+      "request": { "pathParameters": { "syllabus_id": "S001" } },
+      "response": { "statusCode": 200, "body": { "ok": true, "data": [{ "id": "T001", "syllabus_id": "S001", "name": "Testing", "code": "SE-T1", "description": "Testing fundamentals" }] } }
+    }
+  }
+}

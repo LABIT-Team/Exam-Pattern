@@ -122,6 +122,21 @@ def update_ai_topic_classification(table, question_id, topic_id):
     return get_question_by_id(table, question_id)
 
 
+def update_question_prompt(table, question_id, prompt):
+    _require_non_empty_string(question_id, "question_id")
+    _require_non_empty_string(prompt, "prompt")
+    get_question_by_id(table, question_id)
+    update_item_if_exists(
+        table,
+        key={"id": question_id},
+        condition_expression="attribute_exists(id)",
+        missing_message=f"Question not found: {question_id}",
+        UpdateExpression="SET prompt = :prompt",
+        ExpressionAttributeValues={":prompt": prompt},
+    )
+    return get_question_by_id(table, question_id)
+
+
 def update_question_status(table, question_id, status):
     _require_non_empty_string(question_id, "question_id")
     _require_non_empty_string(status, "status")

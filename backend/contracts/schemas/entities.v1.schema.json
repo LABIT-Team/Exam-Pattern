@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "entities.v1.schema.json",
+  "title": "ExamPattern AI backend entity schemas v1",
+  "description": "Stable IDs, keys, and status vocabularies for the seven DynamoDB-backed resources. Physical primary keys are confirmed by existing repositories; composite/infra confirmation is tracked as a Member 1 dependency.",
+  "type": "object",
+  "definitions": {
+    "Id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "Course": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "name": { "$ref": "#/definitions/Id" },
+        "description": { "type": ["string", "null"] },
+        "code": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "Membership": {
+      "type": "object",
+      "required": ["course_id", "user_id", "role"],
+      "properties": {
+        "course_id": { "$ref": "#/definitions/Id" },
+        "user_id": { "$ref": "#/definitions/Id" },
+        "role": { "enum": ["instructor", "admin", "student"] }
+      },
+      "additionalProperties": true
+    },
+    "Syllabus": {
+      "type": "object",
+      "required": ["id", "course_id", "name"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "course_id": { "$ref": "#/definitions/Id" },
+        "name": { "$ref": "#/definitions/Id" },
+        "status": { "enum": ["draft", "approved"] }
+      },
+      "additionalProperties": true
+    },
+    "SyllabusTopic": {
+      "type": "object",
+      "required": ["id", "syllabus_id", "name"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "syllabus_id": { "$ref": "#/definitions/Id" },
+        "name": { "$ref": "#/definitions/Id" },
+        "description": { "type": ["string", "null"] },
+        "code": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "Paper": {
+      "type": "object",
+      "required": ["id", "course_id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "course_id": { "$ref": "#/definitions/Id" },
+        "course_code": { "type": ["string", "null"] },
+        "filename": { "type": ["string", "null"] },
+        "status": {
+          "description": "Publication/processing status; distinct from extraction_status on processing jobs",
+          "enum": ["uploaded", "processing", "extracted", "needs_review", "failed", "published"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProcessingJob": {
+      "type": "object",
+      "required": ["id", "paper_id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "paper_id": { "$ref": "#/definitions/Id" },
+        "job_type": { "type": ["string", "null"] },
+        "status": {
+          "description": "Job status. Provisional extraction states await Member 1/3 sign-off.",
+          "type": "string",
+          "minLength": 1
+        },
+        "extraction_status": { "enum": ["extracted", "needs_review", "failed"] },
+        "extraction_result": { "type": ["object", "null"], "description": "Original validated extraction_result.v1 payload stored as draft metadata" },
+        "extraction_summary": { "type": ["object", "null"] },
+        "extraction_error": { "type": ["string", "null"] },
+        "extraction_recorded_at": { "type": ["string", "null"] },
+        "extraction_attempt": { "type": ["integer", "null"], "minimum": 1 }
+      },
+      "additionalProperties": true
+    },
+    "Question": {
+      "type": "object",
+      "required": ["id", "paper_id", "prompt"],
+      "properties": {
+        "id": { "$ref": "#/definitions/Id" },
+        "paper_id": { "$ref": "#/definitions/Id" },
+        "prompt": { "$ref": "#/definitions/Id" },
+        "status": { "enum": ["draft", "published"] },
+        "topic_id": { "type": ["string", "null"], "description": "Must reference a topic from an approved syllabus, otherwise null/unclassified" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
