@@ -29,3 +29,31 @@ def update_processing_job_status(job_id, status, table=None):
     return processing_jobs_repository.update_processing_job_status(
         _resolve_table(table), job_id, status
     )
+
+
+def update_processing_job_extraction(
+    job_id,
+    *,
+    job_status,
+    extraction_status,
+    extraction_result,
+    extraction_summary,
+    extraction_error=None,
+    extraction_recorded_at=None,
+    extraction_attempt=1,
+    allow_overwrite_success=False,
+    table=None,
+):
+    """Store extraction draft metadata on a processing job (provisional mapping)."""
+    return processing_jobs_repository.update_processing_job_extraction(
+        _resolve_table(table),
+        job_id,
+        job_status=job_status,
+        extraction_status=extraction_status,
+        extraction_result=extraction_result,
+        extraction_summary=extraction_summary,
+        extraction_error=extraction_error,
+        extraction_recorded_at=extraction_recorded_at,
+        extraction_attempt=extraction_attempt,
+        allow_overwrite_success=allow_overwrite_success,
+    )

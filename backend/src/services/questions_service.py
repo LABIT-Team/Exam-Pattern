@@ -1,3 +1,4 @@
+from common.errors import AccessDeniedError
 from repositories import questions as questions_repository
 from repositories.db import get_table
 from services.publishing import publish_question
@@ -67,6 +68,13 @@ def set_question_topic_checked(
     )
 
 
+def update_question_prompt(question_id, prompt, table=None):
+    """Update a draft question's prompt text."""
+    return questions_repository.update_question_prompt(
+        _resolve_table(table), question_id, prompt
+    )
+
+
 def set_question_status(question_id, status, table=None):
     """Update a question's status. Raises NotFoundError when missing."""
     return questions_repository.update_question_status(
@@ -87,6 +95,53 @@ def publish_question_persisted(question_id, actor, questions_table=None, members
 
     # Reuse existing rule (role + draft-state validation). Do not duplicate logic.
     publish_question(question, actor)
+
+    return questions_repository.update_question_status(
+        resolved_questions_table, question_id, "published"
+    )
+
+
+def publish_question_for_course(
+    question_id,
+    actor,
+    *,
+    course_id,
+    questions_table=None,
+    papers_table=None,
+    memberships_table=None,
+):
+    """Publish a draft question with trusted-identity and course-membership checks.
+
+    Fails closed when trusted identity or membership context is unavailable.
+    Does not weaken or bypass existing publishing rules.
+    """
+    from services.memberships_service import check_membership_role
+    from services.papers_service import get_paper
+
+    if not isinstance(actor, dict) or not isinstance(actor.get("user_id"), str) or not actor["user_id"].strip():
+        raise AccessDeniedError("Trusted authentication context is required")
+    if not isinstance(course_id, str) or not course_id.strip():
+        raise AccessDeniedError("Course context is required")
+    if memberships_table is None:
+        raise AccessDeniedError("Membership context is required for this protected operation")
+
+    membership = check_membership_role(
+        course_id,
+        actor["user_id"],
+        {"instructor", "admin"},
+        table=memberships_table,
+    )
+
+    resolved_questions_table = _resolve_table(questions_table)
+    question = questions_repository.get_question_by_id(resolved_questions_table, question_id)
+    paper = get_paper(question.get("paper_id"), table=papers_table)
+    if paper.get("course_id") != course_id:
+        raise AccessDeniedError("Question does not belong to the specified course")
+
+    # Reuse existing publication rule (draft state + role validation).
+    trusted_actor = dict(actor)
+    trusted_actor["role"] = membership["role"]
+    publish_question(question, trusted_actor)
 
     return questions_repository.update_question_status(
         resolved_questions_table, question_id, "published"
