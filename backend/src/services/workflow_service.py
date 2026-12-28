@@ -59,8 +59,7 @@ def check_instructor_membership(
     """Require trusted identity and instructor/admin membership in the course."""
     course_id = _require_non_empty_string(course_id, "course_id")
     trusted_actor = _require_trusted_actor(actor)
-    if memberships_table is None:
-        raise AccessDeniedError("Membership context is required for this protected operation")
+    memberships_table = _resolve_table(memberships_table, "memberships")
     return memberships_repository.check_user_membership_and_role(
         memberships_table, course_id, trusted_actor["user_id"], INSTRUCTOR_ROLES
     )
@@ -75,8 +74,7 @@ def _require_course_membership(
     """Require trusted identity and any course membership (student allowed)."""
     course_id = _require_non_empty_string(course_id, "course_id")
     trusted_actor = _require_trusted_actor(actor)
-    if memberships_table is None:
-        raise AccessDeniedError("Membership context is required for this protected operation")
+    memberships_table = _resolve_table(memberships_table, "memberships")
     return memberships_repository.check_user_membership_and_role(
         memberships_table, course_id, trusted_actor["user_id"], None
     )
