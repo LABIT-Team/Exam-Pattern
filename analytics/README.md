@@ -15,3 +15,5 @@ Recent-year counts use the latest 3 exam years **present in the data**, not the 
 With no year filter, the sample's recent years are 2023, 2024 and 2025.
 
 Errors: 400 malformed request, 401 not signed in, 404 unknown course, 409 conflicting data.
+
+The syllabus is passed as `{"status": "approved", "topics": [...]}`; any other status returns 409.

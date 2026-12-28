@@ -12,7 +12,7 @@ DATA = json.loads(Path(__file__).with_name("fixture.json").read_text())
 
 def run(questions=None, year=None):
     rows = DATA["questions"] if questions is None else questions
-    return summarize(rows, DATA["topics"], "C1", year)
+    return summarize(rows, DATA["syllabus"]["topics"], "C1", year)
 
 
 def event(year=None, signed_in=True):
@@ -72,6 +72,11 @@ class Tests(unittest.TestCase):
                 reply = lambda_handler(event(), None)
             self.assertEqual(reply["statusCode"], 409)
             self.assertFalse(json.loads(reply["body"])["ok"])
+
+    def test_api_requires_approved_syllabus(self):
+        draft = dict(DATA["syllabus"], status="draft")
+        with patch("lambda_function.load_course", return_value=dict(DATA, syllabus=draft)):
+            self.assertEqual(lambda_handler(event(), None)["statusCode"], 409)
 
 
 if __name__ == "__main__":

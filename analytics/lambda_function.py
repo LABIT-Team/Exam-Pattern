@@ -41,8 +41,11 @@ def lambda_handler(event, context):
     course = load_course(course_id)
     if course is None:
         return _reply(404, {"ok": False, "error": "Course not found"})
+    syllabus = course.get("syllabus") or {}
+    if syllabus.get("status") != "approved":
+        return _reply(409, {"ok": False, "error": "Syllabus is not approved"})
     try:
-        result = summarize(course["questions"], course["topics"], course_id,
+        result = summarize(course["questions"], syllabus["topics"], course_id,
                            int(year) if year else None)
     except ValueError as error:
         return _reply(409, {"ok": False, "error": str(error)})

@@ -1,23 +1,5 @@
 {
  "course_id": "C1",
- "topics": [
-  {
-   "id": "T1",
-   "label": "Arrays"
-  },
-  {
-   "id": "T2",
-   "label": "Queues"
-  },
-  {
-   "id": "T3",
-   "label": "Trees"
-  },
-  {
-   "id": "T4",
-   "label": "Graphs"
-  }
- ],
  "questions": [
   {
    "course_id": "C1",
@@ -89,5 +71,26 @@
    "ai_topic_id": "T4",
    "review_status": "draft"
   }
- ]
+ ],
+ "syllabus": {
+  "status": "approved",
+  "topics": [
+   {
+    "id": "T1",
+    "label": "Arrays"
+   },
+   {
+    "id": "T2",
+    "label": "Queues"
+   },
+   {
+    "id": "T3",
+    "label": "Trees"
+   },
+   {
+    "id": "T4",
+    "label": "Graphs"
+   }
+  ]
+ }
 }
