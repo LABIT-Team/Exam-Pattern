@@ -49,6 +49,11 @@ class BackendDataTests(unittest.TestCase):
                 patch("backend_data.aws_tables", return_value=self.tables):
             self.assertEqual(lambda_handler(event, None)["statusCode"], 200)
 
+    def test_first_source_page_is_cited(self):
+        self.tables["questions"].items[("Q002",)]["source_pages"] = [3, 2]
+        topics = call(self.tables)[1]["data"]["topics"]
+        self.assertIn(2, [s["page"] for t in topics for s in t["sources"]])
+
     def test_non_member(self):
         self.assertEqual(call(self.tables, "someone")[0], 403)
 

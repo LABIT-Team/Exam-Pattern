@@ -56,9 +56,11 @@ def load_course(tables, course_id):
             continue
         if q["syllabus_version"] != version:
             raise DataConflict("Question was labelled with a different syllabus version")
+        pages = q.get("source_pages") or []  # AI records list every page used
+        page = q.get("page", min(pages) if pages else None)
         row = {"course_id": course_id, "paper_id": paper["id"], "question_id": q["id"],
                "topic_id": q.get("topic_id"), "status": "published",
-               "year": _number(paper.get("year")), "page": _number(q.get("page"))}
+               "year": _number(paper.get("year")), "page": _number(page)}
         if "ai_topic_id" in q:
             row["ai_topic_id"] = q["ai_topic_id"]
         questions.append(row)
