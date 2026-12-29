@@ -1,4 +1,4 @@
-# AI Engineering
+# AI Engineering (Role 4)
 
 The AI Engineering module processes extracted examination text and assigns
 approved syllabus topic labels to draft questions for instructor review.
@@ -469,3 +469,38 @@ python -m unittest discover -s ai/tests -q
 
 The extended reference suite contains 260 tests (236 Day 10 tests and 24
 robustness tests). The existing deployed runtime is unchanged.
+
+## Extraction / OCR method comparison (Role 3 handoff)
+
+`ai/scripts/compare_report.py` and `ai/src/compare.py` compare extraction or
+OCR methods on the same ground-truth page text before classification:
+
+- **wrong characters**: Levenshtein edit distance and character error rate (CER)
+- **missing lines**: ordered fuzzy line matching (labels `1.`, `(a)` must agree)
+- **broken question numbers**: missing, extra, or out-of-order numbers
+- **low-quality flags**: `empty_output`, `high_cer` (> 0.10), `missing_lines`,
+  `broken_question_numbers`
+
+Only pages with `quality_status == "ok"` from `processing/` (or without flags
+from `compare.py`) should be classified; Role 4's `extraction_adapter.py`
+accepts a complete paper only when every page is `ok`.
+
+Run from the repository root:
+
+```bash
+python processing/scripts/run_demo.py \
+    --input processing/fixtures/sample_exam_digital.pdf \
+    --output processing/output/digital.json
+
+python ai/scripts/compare_report.py \
+    --expected processing/fixtures/sample_exam_expected.json \
+    --result processing/output/digital.json --method pymupdf \
+    --output processing/output/comparison.json
+```
+
+On the three-page synthetic fixtures: `pymupdf` produced 0 wrong characters,
+0 missing lines, and no flagged pages; `tesseract` on 100-dpi gray scans
+produced 32 wrong characters (CER 0.0188), 3 missing lines (the small 9 pt
+`Page N of 3` footers), and flagged all 3 pages. All question text and numbers
+were read. Add a second `--result <file> --method <name>` for each extra method.
+`ai/tests/test_compare.py` runs with `python -m pytest ai/tests -q`.
