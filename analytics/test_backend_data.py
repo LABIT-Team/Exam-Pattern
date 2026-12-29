@@ -24,6 +24,9 @@ def call(tables, user="U_STUDENT_001"):
 class BackendDataTests(unittest.TestCase):
     def setUp(self):
         self.tables = seed_pilot_data(build_pilot_tables())
+        # The backend does not save this yet; add it to the published questions.
+        for key in (("Q002",), ("Q003",)):
+            self.tables["questions"].items[key]["syllabus_version"] = "SYL001"
 
     def test_team_seed_data(self):
         status, body = call(self.tables)
@@ -33,6 +36,18 @@ class BackendDataTests(unittest.TestCase):
         self.assertEqual(data["coverage"]["observed"], 2)
         self.assertEqual(data["missing_year_count"], 2)
         self.assertEqual(data["syllabus_version"], "SYL001")
+
+    def test_missing_version_is_excluded_and_reported(self):
+        del self.tables["questions"].items[("Q002",)]["syllabus_version"]
+        data = call(self.tables)[1]["data"]
+        self.assertEqual((data["question_total"], data["missing_version_count"]), (1, 1))
+
+    def test_http_api_v2_claims(self):
+        claims = {"jwt": {"claims": {"sub": "U_STUDENT_001"}}}
+        event = {"pathParameters": {"id": "C001"}, "requestContext": {"authorizer": claims}}
+        with patch.dict(os.environ, {"ANALYTICS_USE_SAMPLE": "0"}), \
+                patch("backend_data.aws_tables", return_value=self.tables):
+            self.assertEqual(lambda_handler(event, None)["statusCode"], 200)
 
     def test_non_member(self):
         self.assertEqual(call(self.tables, "someone")[0], 403)

@@ -46,11 +46,15 @@ def load_course(tables, course_id):
                      if t.get("syllabus_id") == syllabus["id"]), key=lambda t: t["id"])
     papers = {p["id"]: p for p in _scan(tables["papers"]) if p.get("course_id") == course_id}
     questions = []
+    missing_version = 0
     for q in _scan(tables["questions"]):
         paper = papers.get(q.get("paper_id"))
         if paper is None or q.get("status") != "published":
             continue
-        if q.get("syllabus_version", version) != version:
+        if not q.get("syllabus_version"):
+            missing_version += 1  # never guess which syllabus labelled it
+            continue
+        if q["syllabus_version"] != version:
             raise DataConflict("Question was labelled with a different syllabus version")
         row = {"course_id": course_id, "paper_id": paper["id"], "question_id": q["id"],
                "topic_id": q.get("topic_id"), "status": "published",
@@ -59,4 +63,4 @@ def load_course(tables, course_id):
             row["ai_topic_id"] = q["ai_topic_id"]
         questions.append(row)
     return {"syllabus": {"status": "approved", "version": version, "topics": topics},
-            "questions": questions}
+            "questions": questions, "missing_version_count": missing_version}

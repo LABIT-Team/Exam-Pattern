@@ -24,3 +24,6 @@ With no year filter, the sample's recent years are 2023, 2024 and 2025.
 Errors: 400 malformed request, 401 not signed in, 404 unknown course, 409 conflicting data.
 
 The syllabus is passed as `{"status": "approved", "topics": [...]}`; any other status returns 409.
+
+Published questions without `syllabus_version` are not counted; they are reported as `missing_version_count`.
+Sign-in claims are read from REST (`authorizer.claims`) and HTTP API v2 (`authorizer.jwt.claims`) events.

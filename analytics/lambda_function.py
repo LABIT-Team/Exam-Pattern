@@ -30,7 +30,9 @@ def lambda_handler(event, context):
     try:
         event = _as_dict(event)
         context_data = _as_dict(event.get("requestContext"))
-        claims = _as_dict(_as_dict(context_data.get("authorizer")).get("claims"))
+        authorizer = _as_dict(context_data.get("authorizer"))
+        # REST APIs send authorizer.claims; HTTP API v2 sends authorizer.jwt.claims.
+        claims = _as_dict(authorizer.get("claims") or _as_dict(authorizer.get("jwt")).get("claims"))
         if not claims:
             return _reply(401, {"ok": False, "error": "Sign in required"})
         course_id = _as_dict(event.get("pathParameters")).get("id")
@@ -61,4 +63,5 @@ def lambda_handler(event, context):
         logging.exception("analytics failed")
         return _reply(500, {"ok": False, "error": "Could not load course data"})
     result["syllabus_version"] = syllabus.get("version")
+    result["missing_version_count"] = course.get("missing_version_count", 0)
     return _reply(200, {"ok": True, "data": result})
