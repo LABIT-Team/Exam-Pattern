@@ -48,3 +48,10 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local authentication and generated deployment files
+backend/auth.json
+backend/auth-parameters.json
+backend/cognito-auth-request.json
+backend/lambda-deployment.zip
+backend/lambda-package-build/
