@@ -1,18 +1,23 @@
 import json
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from analytics import summarize
+import backend_data
 from label_report import label_report
 from lambda_function import lambda_handler
 
 DATA = json.loads(Path(__file__).with_name("fixture.json").read_text())
 
 
+os.environ["ANALYTICS_USE_SAMPLE"] = "1"
+
+
 def run(questions=None, year=None):
     rows = DATA["questions"] if questions is None else questions
-    return summarize(rows, DATA["topics"], "C1", year)
+    return summarize(rows, DATA["syllabus"]["topics"], "C1", year)
 
 
 def event(year=None, signed_in=True):
@@ -68,10 +73,15 @@ class Tests(unittest.TestCase):
     def test_api_data_conflicts(self):
         first = DATA["questions"][0]
         for rows in ([first, dict(first, page=9)], [dict(first, topic_id="T9")]):
-            with patch("lambda_function.load_course", return_value=dict(DATA, questions=rows)):
+            with patch("lambda_function._sample", return_value=dict(DATA, questions=rows)):
                 reply = lambda_handler(event(), None)
             self.assertEqual(reply["statusCode"], 409)
             self.assertFalse(json.loads(reply["body"])["ok"])
+
+    def test_api_requires_approved_syllabus(self):
+        draft = dict(DATA["syllabus"], status="draft")
+        with patch("lambda_function._sample", return_value=dict(DATA, syllabus=draft)):
+            self.assertEqual(lambda_handler(event(), None)["statusCode"], 409)
 
 
 if __name__ == "__main__":
