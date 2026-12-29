@@ -36,17 +36,22 @@ def _safe_string(value,limit):
     return _nonempty_string(value) and len(value)<=limit and not screen_question(value)
 
 
-def validate_enrichment(syllabus,fixture):
+def validate_enrichment(syllabus,fixture,*,approved_live=False):
+    if type(approved_live) is not bool:
+        raise ValueError("Expected an explicit provenance mode.")
+    expected_mock=not approved_live
+    expected_status="approved_supplementary" if approved_live else "provisional_supplementary"
     allowed=_validate_syllabus(syllabus)
     if (not isinstance(fixture,dict) or fixture.get("schema_version")!="enrichment-v1"
-            or syllabus["is_mock"] is not True or fixture.get("is_mock") is not True
+            or syllabus["is_mock"] is not expected_mock or fixture.get("is_mock") is not expected_mock
             or fixture.get("course_id")!=syllabus["course_id"]
             or fixture.get("syllabus_version")!=syllabus["version"]
             or fixture.get("syllabus_sha256")!=canonical_hash(syllabus)
-            or fixture.get("review_status")!="provisional_supplementary"
+            or fixture.get("review_status")!=expected_status
             or not _safe_string(fixture.get("enrichment_version"),120)
             or not _safe_string(fixture.get("source"),320)):
-        raise ValueError("Expected version-matched provisional synthetic enrichment.")
+        raise ValueError("Expected version-matched approved real enrichment." if approved_live else
+                         "Expected version-matched provisional synthetic enrichment.")
     rows=fixture.get("topics")
     if not isinstance(rows,list) or len(rows)!=len(allowed):
         raise ValueError("Enrichment must cover the existing syllabus topics exactly.")
@@ -71,8 +76,8 @@ def validate_enrichment(syllabus,fixture):
 
 class EnrichedIndex:
     """BM25 on original + supplemental text, with original evidence returned."""
-    def __init__(self,syllabus,enrichment):
-        self.rows=validate_enrichment(syllabus,enrichment)
+    def __init__(self,syllabus,enrichment,*,approved_live=False):
+        self.rows=validate_enrichment(syllabus,enrichment,approved_live=approved_live)
         self.version=enrichment["enrichment_version"]
         self.source_status=enrichment["review_status"]
         self.original={row["topic_id"]:deepcopy(row) for row in syllabus["topics"]}
@@ -159,8 +164,12 @@ def classify_level1(document,syllabus,client_for,*,enrichment,max_questions,max_
 
 def _classify_with_index(document,syllabus,client_for,*,index_factory,method,prompt_version,
                          system_prompt,max_questions,max_calls,development_examples=None,
-                         top_k=DEFAULT_TOP_K,max_output_tokens=MAX_OUTPUT_TOKENS,allow_extended_output=False):
-    """Shared internal E1–E3 draft controller; the index is trusted configuration."""
+                         top_k=DEFAULT_TOP_K,max_output_tokens=MAX_OUTPUT_TOKENS,allow_extended_output=False,
+                         approved_live=False):
+    """Shared internal E1–E3 controller; approved-live mode is only called by the private live handler."""
+    if type(approved_live) is not bool:
+        raise ValueError("Expected an explicit provenance mode.")
+    expected_mock=not approved_live
     validate_output_budget(max_output_tokens,allow_extended_output=allow_extended_output)
     allowed=_validate_syllabus(syllabus)
     if (type(max_questions) is not int or not 1<=max_questions<=MAX_QUESTIONS
@@ -170,8 +179,9 @@ def _classify_with_index(document,syllabus,client_for,*,index_factory,method,pro
     if (not isinstance(document,dict) or document.get("schema_version")!="0.1"
             or not _nonempty_string(document.get("paper_id"))
             or document.get("course_id")!=syllabus["course_id"]
-            or document.get("is_mock") is not True or syllabus["is_mock"] is not True):
-        raise ValueError("E1–E3 currently require matching synthetic draft input.")
+            or document.get("is_mock") is not expected_mock or syllabus["is_mock"] is not expected_mock):
+        raise ValueError("E1–E3 require matching approved real draft input." if approved_live else
+                         "E1–E3 currently require matching synthetic draft input.")
     questions=document.get("questions")
     if (not isinstance(questions,list) or type(document.get("question_count")) is not int
             or document["question_count"]!=len(questions)):
@@ -229,7 +239,7 @@ def _classify_with_index(document,syllabus,client_for,*,index_factory,method,pro
             "enrichment_version":index.version,"enrichment_status":index.source_status,
             "development_example_count":len(examples),"paper_id":document["paper_id"],
             "course_id":document["course_id"],"syllabus_version":syllabus["version"],
-            "syllabus_is_mock":True,"is_mock":True,"inference_mode":mode,
+            "syllabus_is_mock":syllabus["is_mock"],"is_mock":document["is_mock"],"inference_mode":mode,
             "source_question_count":len(questions),"processed_question_count":len(outputs),
             "unprocessed_question_count":len(questions)-len(outputs),
             "max_calls":max_calls,"output_token_limit_per_request":max_output_tokens,

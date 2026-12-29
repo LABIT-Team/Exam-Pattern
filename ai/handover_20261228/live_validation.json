@@ -1,0 +1,62 @@
+{
+  "evidence_version": "2026-12-28-live-pilot-v1",
+  "provenance": "Transcribed aggregate results from developer-provided Windows CLI output and PR screenshot. AWS account and live resources were not independently accessed or audited for this handover.",
+  "git": {
+    "branch": "feature/member-4-e1-live-pilot",
+    "runtime_commit": "dada57a",
+    "pull_request": 23,
+    "base": "develop",
+    "ci_checks_passed_reported": 2,
+    "review_required_in_screenshot": true
+  },
+  "local_tests": {
+    "passed": 516,
+    "failed": 0,
+    "elapsed_seconds": 4.57
+  },
+  "package": {
+    "file_count": 18,
+    "bytes": 45874,
+    "local_sha256": "1d3789c8177aa46bf1a00d8626a0d1a47aadc8dd7b410d21c982af2e002c4eb8",
+    "aws_code_sha256_base64": "HTeJyBd6pGvxoA2GJqDRpHqtyN17QQ0hyYKvLgAsTrg=",
+    "hashes_match": true,
+    "registry_included": false
+  },
+  "deployment": {
+    "function_name": "exampattern-member4-ai-e1-live-dev",
+    "lambda_region": "eu-north-1",
+    "runtime": "python3.14",
+    "handler": "ai.e1_live_handler.lambda_handler",
+    "memory_mb": 256,
+    "timeout_seconds": 60,
+    "release_version": "e1-live-pilot-candidate-v1",
+    "health_ok": true,
+    "health_inference_invoked": false,
+    "registry_valid": false,
+    "final_state": "Active",
+    "final_update": "Successful",
+    "final_enable_real": "0",
+    "final_enable_live_smoke": "0"
+  },
+  "synthetic_live_smoke": {
+    "passed": true,
+    "synthetic_input": true,
+    "model": "openai.gpt-oss-20b",
+    "provider_region": "us-east-1",
+    "expected_topic_id": "I01",
+    "observed_topic_id": "I01",
+    "live_calls": 1,
+    "mock_calls": 0,
+    "input_tokens": 752,
+    "output_tokens": 49,
+    "total_tokens": 801,
+    "reported_latency_ms": 2463,
+    "question_status": "draft",
+    "publication_allowed": false
+  },
+  "production_authorized": false,
+  "real_course_live_validated": false,
+  "team_end_to_end_validated": false,
+  "new_inference_calls_for_handover": 0,
+  "limitations": "One successful fixed synthetic live request is evidence of deployed provider connectivity, not generalized accuracy, real-course authorization, or stable latency. No actual billing amount was supplied. Registry and team integration remain pending."
+}
